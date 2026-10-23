@@ -1,0 +1,20 @@
+# Godot 4+ ignores
+.godot/
+/import/
+export.cfg
+export_presets.cfg
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+
+# Builds
+build/
+dist/
