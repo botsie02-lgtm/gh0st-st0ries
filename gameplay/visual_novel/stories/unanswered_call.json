@@ -1,0 +1,155 @@
+{
+  "story_id": "GS-TEST-002",
+  "title": "The Unanswered Call",
+  "start": "arrival",
+  "nodes": {
+    "arrival": {
+      "background": "office",
+      "portrait": "coworker",
+      "speaker": "",
+      "text": "23:11. The last train has gone. Beside your desk, Mori waits for you to finish the incident report. The office telephone begins to ring.",
+      "next": "caller"
+    },
+    "caller": {
+      "background": "office",
+      "portrait": "coworker",
+      "speaker": "Mori",
+      "text": "Don't answer that. Look at the display. That's my number. It's been ringing from that number for eleven years. I only started here last month.",
+      "choices": [
+        {
+          "label": "Answer the telephone.",
+          "next": "answer",
+          "set_flags": {
+            "answered": true
+          }
+        },
+        {
+          "label": "Investigate the line.",
+          "next": "investigate",
+          "set_flags": {
+            "investigated": true
+          }
+        },
+        {
+          "label": "Ignore it until it stops.",
+          "next": "ignore",
+          "set_flags": {
+            "ignored": true
+          }
+        }
+      ]
+    },
+    "answer": {
+      "background": "office",
+      "portrait": "caller",
+      "speaker": "Voice on the telephone",
+      "text": "You're sitting beside me, aren't you? Don't let me hear myself. Whatever happens, do not repeat the name I give you.",
+      "next": "answer_end"
+    },
+    "answer_end": {
+      "background": "blackout",
+      "portrait": "none",
+      "speaker": "",
+      "text": "The voice says your employee number. Mori's mouth moves a second too late. You hang up without repeating it. In the silence, the incident report prints a new field rule.",
+      "outcome": {
+        "id": "answered",
+        "discoveries": [
+          {
+            "id": "RULE-01",
+            "text": "Do not repeat identifying information spoken by the duplicate caller."
+          }
+        ]
+      }
+    },
+    "investigate": {
+      "background": "switchboard",
+      "portrait": "coworker",
+      "speaker": "Mori",
+      "text": "The line isn't connected to the exchange. It runs into that old maintenance cabinet. There isn't supposed to be a lock on it.",
+      "choices": [
+        {
+          "label": "Open the cabinet with the unregistered brass key.",
+          "next": "key",
+          "requires_item": "ITEM-TEST-KEY",
+          "requires_flag": "investigated",
+          "set_flags": {
+            "used_key": true
+          }
+        },
+        {
+          "label": "Trace the wire without opening the cabinet.",
+          "next": "trace",
+          "set_flags": {
+            "traced": true
+          }
+        }
+      ]
+    },
+    "key": {
+      "background": "switchboard",
+      "portrait": "none",
+      "speaker": "",
+      "text": "Your brass key turns without resistance. Inside is a paper call register. Every entry is dated eleven years ago, except the last one. It bears today's date and your signature.",
+      "next": "key_end"
+    },
+    "key_end": {
+      "background": "blackout",
+      "portrait": "none",
+      "speaker": "",
+      "text": "You tear out the last page. The ringing stops halfway through a note. Mori asks why you're carrying a blank piece of paper. Your terminal registers it as evidence.",
+      "outcome": {
+        "id": "cabinet_opened",
+        "discoveries": [
+          {
+            "id": "RULE-02",
+            "text": "The recovered brass key opens the disconnected call register cabinet."
+          }
+        ],
+        "items": [
+          {
+            "id": "ITEM-TEST-CALL-REGISTER",
+            "name": "Unanswered Call Register Page"
+          }
+        ]
+      }
+    },
+    "trace": {
+      "background": "switchboard",
+      "portrait": "none",
+      "speaker": "",
+      "text": "You follow the wire into the wall. It ends in a socket that has been painted over. The telephone rings again, but this time the sound comes from inside the wall.",
+      "next": "trace_end"
+    },
+    "trace_end": {
+      "background": "blackout",
+      "portrait": "none",
+      "speaker": "",
+      "text": "You mark the socket on the incident report and withdraw. The telephone continues to ring in the empty office.",
+      "outcome": {
+        "id": "line_traced",
+        "discoveries": [
+          {
+            "id": "RULE-03",
+            "text": "The ringing persists even when the visible telephone line is disconnected."
+          }
+        ]
+      }
+    },
+    "ignore": {
+      "background": "office",
+      "portrait": "coworker",
+      "speaker": "Mori",
+      "text": "It usually stops after eleven rings. We can leave then. ...Was that twelve?",
+      "next": "ignore_end"
+    },
+    "ignore_end": {
+      "background": "blackout",
+      "portrait": "none",
+      "speaker": "",
+      "text": "The ringing stops. Mori is gone. Your phone lights up with a missed call from a number you don't recognise. You leave it unanswered and file an inconclusive report.",
+      "outcome": {
+        "id": "unanswered"
+      }
+    }
+  }
+}
