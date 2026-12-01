@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/companies/company_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+company_id = "COMPANY-LOCAL-001"
+display_name = "Local Contractor"
+provisional = true
+recruitment_open = true
+entry_rank = "TRAINEE"
+entry_clearance = 1
+starter_stipend = 150
+residence_entitlements = Array[String](["RES-STARTER-DORM"])
+privileges = Array[String](["company_shop"])
