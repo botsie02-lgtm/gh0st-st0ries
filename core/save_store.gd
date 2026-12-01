@@ -1,8 +1,9 @@
 extends RefCounted
 ## Local JSON transport. GameState owns the gameplay schema and migration.
 
-const VERSION := 1
+const VERSION := 2
 const DEFAULT_PATH := "user://employee_profile.json"
+const TRANSACTION_TEST_PATH := "user://transaction_test_profile.json"
 const TEST_PATH := "user://persistence_test_profile.json"
 
 static func read(path: String) -> Dictionary:
@@ -33,7 +34,7 @@ static func read(path: String) -> Dictionary:
 
 static func write(path: String, data: Dictionary) -> Error:
 	# Never silently stringify engine objects or non-finite numbers.
-	if not _is_json_value(data):
+	if not is_json_value(data):
 		return ERR_INVALID_DATA
 	var primary := read(path)
 	var backup := read(path + ".bak")
@@ -68,7 +69,11 @@ static func write(path: String, data: Dictionary) -> Error:
 			return error
 
 	# If interrupted after rotation, the loader can recover the backup.
-	return _rename(temp, path)
+	error = _rename(temp, path)
+	if error != OK and primary.status == "ok" and not FileAccess.file_exists(path):
+		# Best effort: the prior generation remains loadable from .bak if this fails.
+		_rename(path + ".bak", path)
+	return error
 
 static func clear(path: String) -> Error:
 	# Remove recovery files first so a reset cannot resurrect an old career.
@@ -88,7 +93,7 @@ static func _rename(from: String, to: String) -> Error:
 		ProjectSettings.globalize_path(from), ProjectSettings.globalize_path(to)
 	)
 
-static func _is_json_value(value: Variant, depth: int = 0) -> bool:
+static func is_json_value(value: Variant, depth: int = 0) -> bool:
 	# Depth guard also rejects accidentally cyclic containers.
 	if depth > 64:
 		return false
@@ -99,12 +104,12 @@ static func _is_json_value(value: Variant, depth: int = 0) -> bool:
 			return is_finite(float(value))
 		TYPE_ARRAY:
 			for entry in value:
-				if not _is_json_value(entry, depth + 1):
+				if not is_json_value(entry, depth + 1):
 					return false
 			return true
 		TYPE_DICTIONARY:
 			for key in value:
-				if not key is String or not _is_json_value(value[key], depth + 1):
+				if not key is String or not is_json_value(value[key], depth + 1):
 					return false
 			return true
 	return false

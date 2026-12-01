@@ -4,9 +4,12 @@ on:
   push:
     branches:
       - integration/wave-01
+      - integration/wave-02
+      - feat/state-transactions
   pull_request:
     branches:
       - feat/core-foundation
+      - integration/wave-02
       - main
   workflow_dispatch:
 
