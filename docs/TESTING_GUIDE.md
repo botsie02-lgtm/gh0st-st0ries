@@ -8,7 +8,7 @@ CI uses the official Godot 4.7-stable Linux x86_64 release, with the release ass
 GODOT_BIN=/path/to/godot bash tests/run_headless.sh
 ```
 
-The harness runs import, checks every GDScript with --check-only, then executes persistence seed/check/recovery, Story runtime, VN runtime, top-down, terminal, and two-process integrated progression. It fails on nonzero exits, timeout, or engine errors in output. Each suite gets a fresh temporary XDG_DATA_HOME; the persistence and integration phases share only their own fixture directory across process restarts. The harness removes the temporary directories on exit.
+The harness runs import, loads and compiles every GDScript in an initialized project context (standalone --check-only cannot resolve autoload identifiers), then executes persistence seed/check/recovery, Story runtime, VN runtime, top-down, terminal, and two-process integrated progression. It fails on nonzero exits, timeout, or engine errors in output. Each suite gets a fresh temporary XDG_DATA_HOME; the persistence and integration phases share only their own fixture directory across process restarts. The harness removes the temporary directories on exit.
 
 ## Save isolation
 

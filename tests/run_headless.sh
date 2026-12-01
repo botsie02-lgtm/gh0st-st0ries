@@ -29,9 +29,7 @@ fresh() {
 fresh import
 run import --editor --import -- --test-memory
 fresh parse
-while IFS= read -r -d '' script; do
-  run "parse-$(echo "$script" | tr '/.' '__')" --check-only --script "res://$script" -- --test-memory
-done < <(find core systems gameplay scenes ui tests -name '*.gd' -print0 | sort -z)
+run parse --script res://tests/parse_all.gd -- --test-memory
 fresh persistence
 run persistence-seed --script res://tests/persistence/persistence_test.gd -- --persistence-test seed
 run persistence-check --script res://tests/persistence/persistence_test.gd -- --persistence-test check
