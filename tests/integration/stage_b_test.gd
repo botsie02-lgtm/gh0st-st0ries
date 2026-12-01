@@ -88,6 +88,11 @@ func _access(state: State) -> void:
 	snapshot.extensions.company.current.privileges = []
 	_check(state.commit_transaction(snapshot.revision, {"extensions": {"company": snapshot.extensions.company}}, "fixture_no_privilege").ok, "fixture revoked shop privilege")
 	_denied(state, economy, "missing shop privilege")
+	# Remove the structured relationship entirely in this isolated fixture:
+	# hidden access must not require employment or shop privilege.
+	snapshot = state.get_transaction_snapshot()
+	snapshot.extensions.company.erase("current")
+	_check(state.commit_transaction(snapshot.revision, {"extensions": {"company": snapshot.extensions.company}}, "fixture_unemployed").ok and not company.is_employed_by(), "fixture no employment")
 	# Hidden eligibility is independent of employment, and requires both pieces.
 	state.add_item("ITEM-TEST-KEY", "Fixture key")
 	_check(not economy.can_access_vendor(HIDDEN), "key alone denied")

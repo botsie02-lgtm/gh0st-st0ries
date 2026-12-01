@@ -371,8 +371,14 @@ func _normalize_employee(raw: Variant) -> Dictionary:
 		if fallback is String:
 			normalized[key] = _string_or(value, fallback)
 		else:
-			# Godot's JSON parser represents numbers as floats.
-			if (value is int or value is float) and is_finite(float(value)) and absf(float(value)) <= 9007199254740991.0 and float(value) == floor(float(value)):
+			# Preserve exact ints without a real_t helper (absf can round
+			# the JSON-safe integer boundary in single-precision builds).
+			var valid := false
+			if value is int:
+				valid = value >= -MAX_SAFE_INT and value <= MAX_SAFE_INT
+			elif value is float and is_finite(value) and value > -9007199254740992.0 and value < 9007199254740992.0:
+				valid = value == float(int(value))
+			if valid:
 				normalized[key] = maxi(0, int(value)) if key == "money" else int(value)
 			else:
 				normalized[key] = fallback
