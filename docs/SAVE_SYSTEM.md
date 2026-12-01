@@ -1,4 +1,6 @@
-# Local employee persistence (schema 1)
+# Local employee persistence (Wave 01 reference)
+
+> On Wave 02 and later, [STATE_TRANSACTIONS.md](STATE_TRANSACTIONS.md) supersedes this schema 1 reference. Current schema is 2; legacy mutators use revision-checked commits and failed commits do not publish candidate state. Use the current transaction contract for all new services. The recovery/test history below describes Wave 01, not the current mutation guarantees.
 
 ## Contract
 
