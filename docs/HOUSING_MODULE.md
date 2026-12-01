@@ -1,0 +1,17 @@
+# Starter housing — Worker 07 / Wave 02 Stage C
+
+Approved base: 311838beec72a8260d4fad94717393897651bea7. Provisional local single-player dorm, not final canon or release approval.
+
+Scene: res://scenes/dorm/starter_dorm.tscn. Terminal return: res://scenes/boot/boot.tscn. Worker 04 owns terminal entry. The scene checks CompanyService.has_accommodation_entitlement("RES-STARTER-DORM") on entry and after changes. It composes the existing Exploration controller; movement, collision and proximity are not reimplemented. Select an owned object, face an empty tile and choose Place ahead or Move ahead; Remove returns it to unplaced status without touching inventory. Fixed bed, desk, chair and wardrobe belong to the room, not player inventory. The room uses the shared geometric board and provisional warm surroundings; final furniture sprites and manual layout QA are outstanding.
+
+## Service contract
+
+Preload systems/housing/housing_service.gd and construct with the same GameState as company and economy. Main-thread synchronous calls: can_enter(), placement_status(), list_placeable(), list_placements(), place(instance_id, cell, player_cell=spawn, expected_revision=-1), move(same arguments), remove(instance_id, expected_revision=-1), inspect(instance_id, day_key). Mutations return core-shaped ok/error/revision. Invalid operations do not mutate. Place and move use Vector2i; JSON stores integer x/y and validates integral values on reload. Ownership is captured from the existing inventory, never granted or transferred by this service. Placeable definitions for this prototype: radio, flashlight, odd coin. One cell per object. Walls, static furniture, other objects, spawn and current player cell are blocked; remaining floor and every interactable must remain reachable. Same-cell move is a no-op; duplicate place and missing remove reject. Invalid persisted placement data fails closed without silently erasing it.
+
+extensions.residence.placements maps instance_id to {x,y}; radio_clue contains the fictional address after a successful first inspection. Preserve unrelated fields/namespaces, commit one event per successful change. No second save or inventory mutation. Revision checks are local; stale callers re-read and revalidate. Save failure propagates core error. Lost entitlement denies access and all actions; no eviction or deletion. No multiple residences, selling, purchase of property or networking.
+
+Yesterday's Radio: inspect only a placed owned radio; deterministic fictional text derived from an injected day key (scene uses prototype-day-01 until an in-game calendar exists). First inspection stores afterhours.invalid in residence.radio_clue atomically; repeated inspection reads without another event. This does not grant browser access or modify verified Story evidence. Worker 10 may independently enforce the key/rule gate. No actual website or forecast.
+
+## Verification
+
+Run GODOT_BIN=/path/to/godot bash tests/housing/run_housing_tests.sh from repository root. Separate memory and disk seed/check processes, isolated XDG directories; tests check real scene construction, movement collision, invalid placement, entitlement, stable inventory, atomic rollback, radio idempotency and restart. Worker 06 should register the three phases in the shared harness at Stage C integration. Dedicated feature CI runs the fixture without modifying the shared harness. Manual keyboard/touch, visual polish, terminal entry and full cross-module acceptance remain integration gates.
