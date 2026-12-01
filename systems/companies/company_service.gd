@@ -60,9 +60,16 @@ func has_clearance(minimum: int, company_id: String = STARTER_COMPANY_ID) -> boo
 	return minimum >= 0 and record.get("company_id") == company_id and _valid_clearance(value) and int(value) >= minimum
 
 func has_privilege(privilege_id: String, company_id: String = STARTER_COMPANY_ID) -> bool:
-	var record := get_employment()
+	return has_privilege_in_snapshot(_state.get_transaction_snapshot(), privilege_id, company_id)
+
+## Authoritative pure predicate: use the caller's captured transaction snapshot.
+func has_privilege_in_snapshot(snapshot: Dictionary, privilege_id: String, company_id: String = STARTER_COMPANY_ID) -> bool:
+	var record := _active_relationship(snapshot)
 	var grants: Variant = record.get("privileges", [])
 	return record.get("company_id") == company_id and grants is Array and privilege_id in grants
+
+func can_access_company_shop_in_snapshot(snapshot: Dictionary) -> bool:
+	return has_privilege_in_snapshot(snapshot, SHOP_PRIVILEGE, STARTER_COMPANY_ID)
 
 func can_access_company_shop(company_id: String = STARTER_COMPANY_ID) -> bool:
 	return has_privilege(SHOP_PRIVILEGE, company_id)

@@ -20,7 +20,8 @@ func _vendor_allowed(snapshot: Dictionary, vendor: String) -> bool:
 	if vendor == COMPANY_VENDOR:
 		if not _company_access.is_valid():
 			return false
-		return _company_access.call(snapshot.duplicate(true)) == true
+		var allowed: Variant = _company_access.call(snapshot.duplicate(true))
+		return allowed is bool and allowed
 	if vendor != HIDDEN_VENDOR:
 		return false
 	var has_key := false

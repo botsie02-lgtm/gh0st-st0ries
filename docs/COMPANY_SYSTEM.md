@@ -59,3 +59,16 @@ The runner imports project resources, runs memory eligibility/access/atomicity f
 ## Deliberate boundaries
 
 No promotions, credential issuance, job offers, transfers, termination, multiple simultaneous employments, player-owned companies, faction reputation or global simulation. Company definition data is separate from persistent employee relationship, and stable IDs/history/receipts permit later extension. Future transfers must retain receipts and history and update entitlement atomically; no automatic migration of authored grants. Existing saves retain the recorded employer display name until an explicit migration or employment transition. No real money, networking, server authority or tamper resistance. Core backup recovery can roll back a generation; no extra cross-process locking. The service is not a replacement for legacy Story authorization and never changes Story definitions. No changes to core or any other worker-owned module.
+
+## Integrated Stage B snapshot authorization (Worker 06)
+For runtime composition use preload("res://systems/services/employee_services.gd").create(GameState),
+which returns a Dictionary with company and economy services bound to the
+same state. has_privilege_in_snapshot(snapshot, privilege_id, company_id)
+and can_access_company_shop_in_snapshot(snapshot) are pure authoritative
+predicates over the supplied valid GameState snapshot. The latter fixes the
+company to COMPANY-LOCAL-001; the existing live query delegates to the same
+privilege predicate. No second snapshot is read when authorizing a purchase.
+Housing can use services.company.has_accommodation_entitlement(residence_id)
+and inventory queries; terminal can use get_employment, can_join_company,
+join_company and the entitlement queries. Do not infer access from employer
+display name. The shared harness now runs all company phases.

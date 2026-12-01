@@ -31,3 +31,24 @@ godot --headless --path . --script res://tests/economy/test_economy.gd -- --test
 rm -rf "$scratch"
 ```
 Integrate all three phases into shared harness after Stage B review; parse scan covers systems and tests, and catalogue preload compiles authored content. New suite is not automatically executed by existing CI until Worker 06 adds it. Check process exit codes and engine errors. Test scope: pricing, eligibility, insufficient funds, unknown items, stale request, duplicate/conflicting requests, repeatable and unique IDs, Story rewards, copied queries, restart, staging failure and safe retry. Company callback is a fixture, not integrated company behavior.
+
+## Integrated Stage B construction (Worker 06)
+Use the shared trusted composition root, not a caller-supplied UI flag:
+```gdscript
+const Services = preload("res://systems/services/employee_services.gd")
+var services := Services.create(GameState)
+var companies = services.company
+var economy = services.economy
+var listings = economy.list_items("company")
+# On intentional purchase generate a stable request ID once; reuse on retry.
+# economy.purchase(item_id, vendor, request_id)
+```
+The factory captures the company service in a callable that evaluates
+can_access_company_shop_in_snapshot(snapshot) against the exact purchase
+snapshot (a defensive copy), without reading GameState again. Only boolean
+true authorizes. The low-level constructor remains fail-closed without a valid
+callback; use the factory in production. Hidden vendor requirements remain
+only key ownership and verified rule, not employment. Browser uses
+can_access_vendor and list_items before rendering, and purchase rechecks for
+new requests. Receipt replay does not grant a new item or authorize browsing.
+The shared headless harness now runs all economy phases plus integrated Stage B.

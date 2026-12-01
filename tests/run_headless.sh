@@ -39,6 +39,21 @@ run transactions-memory --script res://tests/persistence/transaction_test.gd -- 
 fresh transactions-disk
 run transactions-seed --script res://tests/persistence/transaction_test.gd -- --transaction-test seed
 run transactions-check --script res://tests/persistence/transaction_test.gd -- --transaction-test check
+fresh company-memory
+run company-memory --script res://tests/companies/company_test.gd -- --test-memory
+fresh company-disk
+run company-seed --script res://tests/companies/company_test.gd -- --test-memory --company-test seed
+run company-check --script res://tests/companies/company_test.gd -- --test-memory --company-test check
+fresh economy-memory
+run economy-memory --script res://tests/economy/test_economy.gd -- --test-memory
+fresh economy-disk
+run economy-seed --script res://tests/economy/test_economy.gd -- --test-memory seed
+run economy-check --script res://tests/economy/test_economy.gd -- --test-memory check
+fresh stage-b-memory
+run stage-b-access --script res://tests/integration/stage_b_test.gd -- --test-memory
+fresh stage-b-disk
+run stage-b-seed --script res://tests/integration/stage_b_test.gd -- --test-memory seed
+run stage-b-check --script res://tests/integration/stage_b_test.gd -- --test-memory check
 fresh story
 run story-runtime --script res://tests/story/test_story_runtime.gd -- --test-memory
 fresh vn
