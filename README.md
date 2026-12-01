@@ -10,13 +10,13 @@ The first milestone proves one thing: different gameplay scenes can alter the sa
 
 Current flow:
 
-1. Boot into an employee terminal.
-2. Open the Assignments tab.
-3. Deploy into a placeholder top-down Story.
-4. Move with the arrow keys.
-5. Approach the pale object and press Enter/Space.
-6. Return to the terminal.
-7. Confirm the recovered item appears in Inventory and the discovered rule appears in Archive.
+1. Boot into the employee terminal and open Assignments.
+2. Deploy GS-TEST-001. Move with WASD/arrows or touch controls; interact with E/Enter/Space or Interact.
+3. Enter Bay 03, recover the key and rule, and return.
+4. Deploy GS-TEST-002 — The Unanswered Call. Investigate the line and use the recovered key.
+5. File the report and return. Verify Inventory, Archive and Personnel, then restart and replay.
+
+See [Testing Guide](docs/TESTING_GUIDE.md) and [Integration Report](docs/INTEGRATION_REPORT.md).
 
 The visuals are intentionally primitive. We are validating architecture before art production.
 
@@ -62,3 +62,7 @@ Move prototype Story metadata and actions out of scene-specific scripts into reu
 
 ### 0.0.4 — Starter life slice
 Placeholder starter company, employee dorm, messages, first NPC coworker, one anomalous household object.
+
+## Wave 01 integration update
+
+The historical worker-specific instructions above describe their original branches. On `integration/wave-01`, both gameplay modules use StoryRunner for shared progression, GS-TEST-002 is installed with its canonical prototype ID, and tests use isolated state. Follow [TESTING_GUIDE.md](docs/TESTING_GUIDE.md) for current commands and [INTEGRATION_REPORT.md](docs/INTEGRATION_REPORT.md) for verification status.
