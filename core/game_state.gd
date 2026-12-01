@@ -17,13 +17,27 @@ var inventory: Array[Dictionary] = []
 var discoveries: Dictionary = {}
 var history: Array[Dictionary] = []
 var last_save_error: Error = OK
-var _save_path := SaveStore.DEFAULT_PATH
+var _save_path := "" # Detached GameState instances are memory-only by default.
 var _writes_blocked := false
 
 func _ready() -> void:
-	if OS.get_cmdline_user_args().has("--persistence-test"):
-		_save_path = SaveStore.TEST_PATH
+	# Only the actual autoload may open a disk profile.
+	if get_parent() == get_tree().root and name == &"GameState":
+		var args := OS.get_cmdline_user_args()
+		if args.has("--persistence-test"):
+			_save_path = SaveStore.TEST_PATH
+		elif args.has("--integration-test"):
+			_save_path = "user://integration_wave01_profile.json"
+		elif not args.has("--test-memory") and not _is_test_entrypoint():
+			_save_path = SaveStore.DEFAULT_PATH
 	load_game()
+
+func _is_test_entrypoint() -> bool:
+	# Protect manual invocations of repository test scenes/scripts too.
+	for arg in OS.get_cmdline_args():
+		if arg.contains("/tests/") or arg.begins_with("tests/"):
+			return true
+	return false
 
 func set_employer(employer_name: String) -> void:
 	employee.employer = employer_name
@@ -73,6 +87,9 @@ func has_rule(story_id: String, rule_id: String) -> bool:
 
 ## Returns an Error code; failed writes leave in-memory progress intact.
 func save_game() -> Error:
+	if _save_path.is_empty():
+		last_save_error = OK
+		return OK
 	if _writes_blocked:
 		last_save_error = ERR_UNAVAILABLE
 	else:
@@ -91,6 +108,10 @@ func save_game() -> Error:
 func load_game() -> bool:
 	_writes_blocked = false
 	last_save_error = OK
+	if _save_path.is_empty():
+		_initialize_defaults()
+		state_changed.emit()
+		return false
 	var result := SaveStore.read(_save_path)
 	if result.status in ["missing", "invalid"]:
 		var backup := SaveStore.read(_save_path + ".bak")
@@ -117,7 +138,7 @@ func load_game() -> bool:
 
 ## Destructive developer action for the current local profile only.
 func reset_local_profile() -> Error:
-	var error := SaveStore.clear(_save_path)
+	var error := OK if _save_path.is_empty() else SaveStore.clear(_save_path)
 	if error != OK:
 		last_save_error = error
 		return error

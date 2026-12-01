@@ -157,6 +157,8 @@ func _execute(raw: Variant) -> Dictionary:
 			instance.completed = true
 			var payload := _story_payload()
 			payload["outcome"] = instance.outcome
+			payload["flags"] = instance.flags.duplicate(true)
+			payload["choices"] = instance.choices.duplicate()
 			_game_state.call("record_event", "story_completed", payload)
 		_:
 			return _failure("Unknown action type: %s" % data["type"])

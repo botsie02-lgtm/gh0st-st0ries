@@ -232,11 +232,11 @@ func _dashboard() -> void:
 func _assignments() -> void:
 	_page.add_child(Style.label("Available deployments. All risk classifications are provisional.", 16, Style.MUTED))
 	_assignment("GS-TEST-001 / TOP-DOWN", "Unregistered storage anomaly",
-		"Training / risk unverified. Inspect the pale object and recover a field rule. Foundation controls: arrow keys and Enter or Space.",
+		"Training / risk unverified. Speak to the clerk, read the memo, enter Bay 03 and recover the key. WASD / arrows or touch controls; E, Enter, Space or Interact.",
 		TOP_DOWN, "GS-TEST-001")
-	_assignment("TRAINING / VISUAL NOVEL", "Visual novel test Story",
-		"Dialogue-based training module. Case identity is supplied by the Story module.",
-		VISUAL_NOVEL, "")
+	_assignment("GS-TEST-002 / VISUAL NOVEL", "The Unanswered Call",
+		"Investigate an impossible telephone call. Select dialogue choices and file a report. Recovered evidence may unlock alternate routes.",
+		VISUAL_NOVEL, "GS-TEST-002")
 
 
 func _assignment(classification: String, title: String, description: String, path: String, story_id: String) -> void:
@@ -268,7 +268,7 @@ func _deploy(path: String, story_id: String) -> void:
 		_deploying = false
 		_show_error("Deployment failed (error %s). No deployment recorded." % error)
 		return
-	# Keep the existing top-down story ID. Do not invent an ID for Worker 03.
+	# Both authored assignments carry stable Story IDs.
 	var payload := {"scene_path": path}
 	if not story_id.is_empty():
 		payload["story_id"] = story_id

@@ -1,10 +1,12 @@
 extends RefCounted
-## Local presentation runtime; replace this adapter with shared StoryRunner later.
+## Presentation graph adapter; shared progression is owned by StoryRunner.
+const Definition = preload("res://systems/story/story_definition.gd")
+const Instance = preload("res://systems/story/story_instance.gd")
+const Runner = preload("res://systems/story/story_runner.gd")
 
 var _definition: Dictionary = {}
-var _state: Object
+var _runner: Runner
 var _node_id: String = ""
-var _flags: Dictionary = {}
 var _finished: bool = false
 var _abandoned: bool = false
 
@@ -16,9 +18,12 @@ func start(definition: Dictionary, state: Object) -> bool:
 		if not state.has_method(method):
 			return false
 	_definition = definition.duplicate(true)
-	_state = state
+	var authored := Definition.new()
+	authored.story_id = str(definition["story_id"])
+	authored.title = str(definition["title"])
+	authored.gameplay_mode = "visual_novel"
+	_runner = Runner.new(Instance.new(authored), state)
 	_node_id = str(_definition["start"])
-	_flags.clear()
 	_finished = false
 	_abandoned = false
 	return true
@@ -39,7 +44,7 @@ func story_title() -> String:
 
 
 func flags() -> Dictionary:
-	return _flags.duplicate(true)
+	return _runner.instance.flags.duplicate(true) if _runner != null else {}
 
 
 func is_finished() -> bool:
@@ -53,9 +58,9 @@ func available_choices() -> Array[Dictionary]:
 	for choice in current_node().get("choices", []):
 		var item := str(choice.get("requires_item", ""))
 		var flag := str(choice.get("requires_flag", ""))
-		if not item.is_empty() and not _state.call("has_item", item):
+		if not item.is_empty() and not _has({"type": "has_item", "item_id": item}):
 			continue
-		if not flag.is_empty() and not _flags.get(flag, false):
+		if not flag.is_empty() and not _has({"type": "flag_equals", "flag": flag, "value": true}):
 			continue
 		result.append(choice)
 	return result
@@ -78,7 +83,11 @@ func choose(index: int) -> bool:
 	if index < 0 or index >= choices.size():
 		return false
 	var choice := choices[index]
-	_flags.merge(choice.get("set_flags", {}), true)
+	var actions: Array = []
+	for flag in choice.get("set_flags", {}):
+		actions.append({"type": "set_flag", "flag": flag, "value": choice["set_flags"][flag]})
+	if not _runner.execute_actions(actions).ok or not _runner.record_choice(str(choice["next"])).ok:
+		return false
 	_node_id = str(choice["next"])
 	return true
 
@@ -87,28 +96,37 @@ func abandon() -> void:
 	if _finished or _abandoned or _node_id.is_empty():
 		return
 	_abandoned = true
-	_state.call("record_event", "story_abandoned", {
+	_runner.execute_action({"type": "record_event", "event_type": "story_abandoned", "payload": {
 		"story_id": story_id(), "flags": flags()
-	})
+	}})
 
 
 func _finish(outcome: Dictionary) -> bool:
-	# Set the guard before shared-state signals can fire. No reward on abort.
+	# Guard against reentrant state_changed callbacks while committing the report.
 	_finished = true
+	var actions: Array = []
 	for rule in outcome.get("discoveries", []):
 		var id := str(rule["id"])
-		if not _state.call("has_rule", story_id(), id):
-			_state.call("discover_rule", story_id(), id, str(rule["text"]))
+		if not _has({"type": "has_discovered_rule", "rule_id": id}):
+			actions.append({"type": "discover_rule", "rule_id": id, "text": str(rule["text"])})
 	for item in outcome.get("items", []):
 		var id := str(item["id"])
-		if not _state.call("has_item", id):
-			_state.call("add_item", id, str(item["name"]), {
-				"source_story": story_id(), "prototype": true
-			})
-	_state.call("record_event", "story_completed", {
-		"story_id": story_id(), "outcome": str(outcome["id"]), "flags": flags()
-	})
+		if not _has({"type": "has_item", "item_id": id}):
+			actions.append({"type": "give_item", "item_id": id, "display_name": str(item["name"]), "metadata": {"source_story": story_id(), "prototype": true}})
+	actions.append({"type": "end_story", "outcome": str(outcome["id"])})
+	var result := _runner.execute_actions(actions)
+	if not result.ok:
+		_finished = false
+		push_error(result.error)
+		return false
 	return true
+
+
+func _has(condition: Dictionary) -> bool:
+	var result := _runner.evaluate_condition(condition)
+	if not result.ok:
+		push_error(result.error)
+	return result.ok and result.value
 
 
 func _valid_definition(data: Dictionary) -> bool:
