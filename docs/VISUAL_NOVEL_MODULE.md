@@ -64,3 +64,7 @@ Manual acceptance after Worker 04 wires the assignment:
 4. Abort before filing; verify no new reward. Check mouse, touch, keyboard focus/activation and narrow viewport scrolling on a device. Confirm return to terminal and state survival across the scene change.
 
 Export note: Godot exports may require a non-resource include filter for *.json; configure this in the eventual export preset (not in this worker's ownership). The scene is designed around foundation's 1280x720 canvas; actual device ergonomics and portrait layout need device testing. No audio, typewriter effects, or mid-story save/resume in this slice.
+
+## Wave 01 integration update
+
+The historical worker-specific instructions above describe their original branches. On `integration/wave-01`, both gameplay modules use StoryRunner for shared progression, GS-TEST-002 is installed with its canonical prototype ID, and tests use isolated state. Follow [TESTING_GUIDE.md](TESTING_GUIDE.md) for current commands and [INTEGRATION_REPORT.md](INTEGRATION_REPORT.md) for verification status.

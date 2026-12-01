@@ -17,7 +17,7 @@ The content pipeline must eventually allow new Stories to be authored mostly as 
 - discoveries
 - career / world event history
 
-This is intentionally in-memory for milestone 0.0.1. Persistence to disk/backend comes later after the data model settles.
+Wave 01 adds versioned local JSON persistence; backend work remains deferred.
 
 ### Scene boundaries
 
@@ -152,3 +152,7 @@ Introduce the first proper definition/instance models for items and employees.
 ## Coding rule
 
 Prefer reusable systems and composition over copying Story scripts. Fork content scenes/templates freely; do not fork the underlying inventory, movement, dialogue, Story-state, or persistence implementation for every case.
+
+## Wave 01 integration update
+
+The historical worker-specific instructions above describe their original branches. On `integration/wave-01`, both gameplay modules use StoryRunner for shared progression, GS-TEST-002 is installed with its canonical prototype ID, and tests use isolated state. Follow [TESTING_GUIDE.md](TESTING_GUIDE.md) for current commands and [INTEGRATION_REPORT.md](INTEGRATION_REPORT.md) for verification status.

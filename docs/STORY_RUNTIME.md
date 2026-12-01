@@ -126,9 +126,7 @@ avoid continuing on errors. Conditions remain readable after completion;
 actions and choices are rejected. Reentrant actions/choices on the same
 runner during synchronous GameState callbacks are rejected.
 
-GameState remains the authoritative shared state. Repeated give_item calls
-can grant duplicates, and rediscovering a rule follows existing GameState
-behavior. Only objective completion is explicitly idempotent. Do not assume
+GameState remains the authoritative shared state. GameState deduplicates unique item IDs by default and unchanged rules; repeatable items explicitly opt out. Only objective completion is explicitly idempotent. Do not assume
 retries are safe. Do not write instance fields directly from gameplay; read
 them for presentation and use the runner to change them.
 
@@ -136,8 +134,7 @@ Current scope is local/offline. The caller owns the active instance lifetime;
 mid-Story save/resume, scene routing, authoritative online validation, and
 transactional reward delivery are intentionally not implemented. World effects
 use the foundation API and will benefit from the separate persistence worker.
-The existing GameState.record_event method does not emit state_changed by
-itself; consumers can inspect the outcome/history on return.
+GameState.record_event now autosaves and emits state_changed.
 
 ## Headless fixture
 
@@ -153,3 +150,7 @@ the actual GameState script separately from the live autoload, exercises every
 action/condition, verifies shared state vs isolated playthroughs, and exits
 nonzero on failure. It never loads or writes a save file on the foundation
 branch. Future persistence changes should preserve the isolated test setup.
+
+## Wave 01 integration update
+
+The historical worker-specific instructions above describe their original branches. On `integration/wave-01`, both gameplay modules use StoryRunner for shared progression, GS-TEST-002 is installed with its canonical prototype ID, and tests use isolated state. Follow [TESTING_GUIDE.md](TESTING_GUIDE.md) for current commands and [INTEGRATION_REPORT.md](INTEGRATION_REPORT.md) for verification status.

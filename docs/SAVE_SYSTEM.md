@@ -111,8 +111,7 @@ confirmation. No other user data is removed.
 
 ### Manual acceptance test (Godot 4.7.x)
 
-1. Run the project, deploy from Assignments, approach the pale object and
-   press Enter/Space. Return to the terminal.
+1. Run the project, deploy from Assignments, walk to Bay 03 and interact with the key using E/Enter/Space or Interact. Return to the terminal.
 2. Inventory must show Unregistered Brass Key; Archive must show RULE-01.
 3. Stop the application completely and run it again. Open Inventory and
    Archive: both must still be present. Personnel should retain history.
@@ -144,3 +143,7 @@ deletes only its test files on completion; seed resets them before a new run.
 Runtime verification requires Godot. No cloud sync, encryption, anti-cheat,
 authoritative economy, account management or multiplayer locking is included.
 Local saves are editable and must never be treated as authoritative online.
+
+## Wave 01 integration update
+
+The historical worker-specific instructions above describe their original branches. On `integration/wave-01`, both gameplay modules use StoryRunner for shared progression, GS-TEST-002 is installed with its canonical prototype ID, and tests use isolated state. Follow [TESTING_GUIDE.md](TESTING_GUIDE.md) for current commands and [INTEGRATION_REPORT.md](INTEGRATION_REPORT.md) for verification status.

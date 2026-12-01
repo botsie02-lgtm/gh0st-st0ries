@@ -43,8 +43,12 @@ It exercises navigation, the disabled VN fallback when absent, deployment, simul
 Manual device/desktop checks (not automated):
 - Launch at 1280x720, 800x600, 390x844, 360x640 and 320x568; resize while the terminal is open. Check wrapping, no horizontal clipping, vertical scrolling, visible focus and touch hit targets.
 - On native Android/iOS, rotate and check touch sizing and safe areas; verify the Story scene receives its original scale on deployment and the terminal restores responsive sizing on return.
-- Deploy GS-TEST-001, walk to the pale square, press Enter/Space, return, inspect the Brass Key, verify RULE-01 and career events.
+- Deploy GS-TEST-001, enter Bay 03, recover the key with E/Enter/Space or Interact, return, inspect the Brass Key, verify RULE-01 and career events.
 - Merge the VN module separately; confirm the second action becomes enabled and return flow works. Do not use the terminal to define gameplay outcomes.
 - Check long employee names, repeated items, long rule text, empty registries and additional history while a page is open.
 
-No engine runtime or screenshots were available in the authoring environment; runtime verification remains required. The existing top-down prototype is keyboard-driven and is outside terminal scope.
+No engine runtime or screenshots were available in the authoring environment; runtime verification remains required. The integrated top-down module supports keyboard and touch controls.
+
+## Wave 01 integration update
+
+The historical worker-specific instructions above describe their original branches. On `integration/wave-01`, both gameplay modules use StoryRunner for shared progression, GS-TEST-002 is installed with its canonical prototype ID, and tests use isolated state. Follow [TESTING_GUIDE.md](TESTING_GUIDE.md) for current commands and [INTEGRATION_REPORT.md](INTEGRATION_REPORT.md) for verification status.

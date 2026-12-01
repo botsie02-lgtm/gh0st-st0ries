@@ -64,3 +64,7 @@ Manual acceptance: launch the project, deploy from Assignments, walk into walls/
 Placeholder geometric art and text are not canon. Grid steps are instant (no animation/interpolation). Single-touch direction buttons rely on the default touch-to-mouse emulation; no multitouch gesture support or camera scrolling. Room layouts are small, in-memory authored dictionaries rather than TileMapLayer assets. No combat, dynamic NPC movement, multiplayer, independent disk saves, or integration with the concurrently developed Story runtime. The return scene and GameState remain owned by their respective workers.
 
 Runtime verification: Godot was unavailable in the implementation environment. Smoke tests are supplied but have not been executed there; desktop/mobile playtest and engine parse/import are pending.
+
+## Wave 01 integration update
+
+The historical worker-specific instructions above describe their original branches. On `integration/wave-01`, both gameplay modules use StoryRunner for shared progression, GS-TEST-002 is installed with its canonical prototype ID, and tests use isolated state. Follow [TESTING_GUIDE.md](TESTING_GUIDE.md) for current commands and [INTEGRATION_REPORT.md](INTEGRATION_REPORT.md) for verification status.
