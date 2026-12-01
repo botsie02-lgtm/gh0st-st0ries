@@ -54,6 +54,24 @@ run stage-b-access --script res://tests/integration/stage_b_test.gd -- --test-me
 fresh stage-b-disk
 run stage-b-seed --script res://tests/integration/stage_b_test.gd -- --test-memory seed
 run stage-b-check --script res://tests/integration/stage_b_test.gd -- --test-memory check
+fresh housing-memory
+run housing-memory --script res://tests/housing/housing_test.gd -- --test-memory
+fresh housing-disk
+run housing-seed --script res://tests/housing/housing_test.gd -- --test-memory seed
+run housing-check --script res://tests/housing/housing_test.gd -- --test-memory check
+fresh browser-memory
+run browser-memory --script res://tests/browser/test_browser.gd -- --test-memory
+fresh browser-disk
+run browser-seed --script res://tests/browser/test_browser.gd -- --test-memory seed
+run browser-check --script res://tests/browser/test_browser.gd -- --test-memory check
+fresh stage-c-disk
+run stage-c-seed --script res://tests/integration/stage_c_test.gd -- --test-memory seed
+run stage-c-check --script res://tests/integration/stage_c_test.gd -- --test-memory check
+fresh stage-c-scenes
+run stage-c-scenes --script res://tests/integration/stage_c_test.gd -- --test-memory scenes
+fresh balance-limit
+run balance-limit-seed --script res://tests/persistence/balance_limit_test.gd -- --test-memory seed
+run balance-limit-check --script res://tests/persistence/balance_limit_test.gd -- --test-memory check
 fresh story
 run story-runtime --script res://tests/story/test_story_runtime.gd -- --test-memory
 fresh vn

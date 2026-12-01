@@ -15,3 +15,6 @@ Yesterday's Radio: inspect only a placed owned radio; deterministic fictional te
 ## Verification
 
 Run GODOT_BIN=/path/to/godot bash tests/housing/run_housing_tests.sh from repository root. Separate memory and disk seed/check processes, isolated XDG directories; tests check real scene construction, movement collision, invalid placement, entitlement, stable inventory, atomic rollback, radio idempotency and restart. Worker 06 should register the three phases in the shared harness at Stage C integration. Dedicated feature CI runs the fixture without modifying the shared harness. Manual keyboard/touch, visual polish, terminal entry and full cross-module acceptance remain integration gates.
+
+## Stage C integration (Worker 06)
+The shared tests/run_headless.sh executes housing memory, seed and check, plus Stage C cross-module and scene-return fixtures. The branch-only housing workflow is retired on integration/wave-02; its standalone runner and original commit history remain available. Worker 04 enters res://scenes/dorm/starter_dorm.tscn only after company.has_accommodation_entitlement("RES-STARTER-DORM"); the scene independently enforces access. Do not pass an alternate state in production; it resolves /root/GameState. Return is the existing boot scene.

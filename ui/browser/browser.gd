@@ -1,9 +1,11 @@
 extends Control
 ## Local-only browser shell. No network or external URL APIs.
+const State = preload("res://core/game_state.gd")
 const Browser = preload("res://systems/browser/browser_controller.gd")
 const Style = preload("res://ui/employee_terminal/terminal_style.gd")
 const RETURN_SCENE := "res://scenes/boot/boot.tscn"
 
+var state: State
 var controller: Browser
 var _address: LineEdit
 var _balance: Label
@@ -24,7 +26,9 @@ var _scale_factor: float
 var _scaling := false
 
 func _ready() -> void:
-	controller = Browser.new(GameState)
+	if state == null:
+		state = get_node_or_null("/root/GameState") as State
+	controller = Browser.new(state)
 	_window = get_tree().root
 	_scale_mode = _window.content_scale_mode
 	_scale_aspect = _window.content_scale_aspect
@@ -34,7 +38,7 @@ func _ready() -> void:
 	_window.size_changed.connect(_apply_scale)
 	theme = Style.make_theme()
 	_build()
-	GameState.state_changed.connect(_on_state_changed)
+	state.state_changed.connect(_on_state_changed)
 	_show(controller.home())
 
 func _apply_scale() -> void:
