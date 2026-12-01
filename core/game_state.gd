@@ -112,7 +112,7 @@ func _valid_candidate(candidate: Dictionary) -> bool:
 		if DEFAULT_EMPLOYEE[key] is String:
 			if not value is String:
 				return false
-		elif not value is int or absi(value) > MAX_SAFE_INT:
+		elif not value is int or value < -MAX_SAFE_INT or value > MAX_SAFE_INT:
 			return false
 	if candidate.employee.money < 0:
 		return false
@@ -320,29 +320,30 @@ func _restore(data: Dictionary) -> void:
 				while reserved.has(instance_id) or used.has(instance_id):
 					instance_id += "-1"
 			used[instance_id] = true
-			inventory.append({
-				"instance_id": instance_id,
-				"id": item_id,
-				"name": _string_or(entry.get("name"), item_id) if not _string_or(entry.get("name"), item_id).strip_edges().is_empty() else item_id,
-				"metadata": metadata
-			})
+			var normalized_item: Dictionary = entry.duplicate(true)
+			normalized_item["instance_id"] = instance_id
+			normalized_item["name"] = _string_or(entry.get("name"), item_id)
+			if normalized_item.name.strip_edges().is_empty():
+				normalized_item.name = item_id
+			normalized_item["metadata"] = metadata
+			inventory.append(normalized_item)
 
 	var saved_rules: Variant = data.get("discoveries")
 	if saved_rules is Dictionary:
 		for story_id in saved_rules:
-			if not story_id is String or story_id.is_empty() or not saved_rules[story_id] is Dictionary:
+			if not story_id is String or story_id.strip_edges().is_empty() or not saved_rules[story_id] is Dictionary:
 				continue
 			var rules: Dictionary = {}
 			for rule_id in saved_rules[story_id]:
 				var rule: Variant = saved_rules[story_id][rule_id]
-				if not rule_id is String or rule_id.is_empty() or not rule is Dictionary:
+				if not rule_id is String or rule_id.strip_edges().is_empty() or not rule is Dictionary:
 					continue
 				if not rule.get("text") is String:
 					continue
 				var verified: Variant = rule.get("verified", true)
-				rules[rule_id] = {"text": rule.text, "verified": verified if verified is bool else false}
-			if not rules.is_empty():
-				discoveries[story_id] = rules
+				rules[rule_id] = rule.duplicate(true)
+				rules[rule_id]["verified"] = verified if verified is bool else false
+			discoveries[story_id] = rules
 
 	var saved_history: Variant = data.get("history")
 	if saved_history is Array:

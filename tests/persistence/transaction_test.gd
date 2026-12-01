@@ -12,7 +12,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.has("--transaction-test"):
-		var state := root.get_node("GameState")
+		var state := root.get_node("GameState") as State
 		if args.has("seed"):
 			_seed(state)
 		elif args.has("check"):
@@ -36,7 +36,7 @@ func _check(condition: bool, label: String) -> void:
 func _signal() -> void:
 	signals += 1
 
-func _memory(state: Node) -> void:
+func _memory(state: State) -> void:
 	state.state_changed.connect(_signal)
 	var initial: Dictionary = state.get_transaction_snapshot()
 	initial.employee.money = 150
@@ -54,7 +54,7 @@ func _memory(state: Node) -> void:
 	snap.employee.money = 125
 	var id: String = state.new_item_instance_id()
 	snap.inventory.append({"id": "FIXTURE", "name": "Fixture", "metadata": {}, "instance_id": id})
-	result = state.commit_transaction(snap.revision, {"employee": snap.employee, "inventory": snap.inventory, "extensions": {"economy": {"receipt": id}}, "fixture_purchase")
+	result = state.commit_transaction(snap.revision, {"employee": snap.employee, "inventory": snap.inventory, "extensions": {"economy": {"receipt": id}}}, "fixture_purchase")
 	_check(result.ok and state.has_item("FIXTURE") and state.extensions.has("company"), "purchase and preserve namespaces")
 	_check(state.history.size() == 2 and signals == 2, "one purchase event and signal")
 	var before: Dictionary = state.get_transaction_snapshot()
@@ -87,7 +87,7 @@ func _memory(state: Node) -> void:
 	state.discover_rule("STORY", "RULE", "Text")
 	_check(state.revision == latest, "legacy duplicate no-op")
 
-func _seed(state: Node) -> void:
+func _seed(state: State) -> void:
 	_check(Store.clear(PATH) == OK, "clear isolated profile")
 	var file := FileAccess.open(PATH, FileAccess.WRITE)
 	if file == null:
@@ -107,7 +107,7 @@ func _seed(state: Node) -> void:
 	_check(result.ok and state.history.size() == 2, "disk transaction")
 	_check(Store.read(PATH).get("data", {}).get("schema_version") == 2, "schema 2 on disk")
 
-func _check_disk(state: Node) -> void:
+func _check_disk(state: State) -> void:
 	_check(state.employee.name == "Migrated" and state.employee.money == 75, "disk balance retained")
 	_check(state.extensions.get("future_module", {}).get("marker") == "keep", "unknown namespace retained")
 	var ids: Array = []
