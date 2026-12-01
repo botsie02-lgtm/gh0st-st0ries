@@ -17,7 +17,7 @@ var _blocked := false
 
 func _ready() -> void:
 	if state == null:
-		state = GameState
+		state = get_node_or_null("/root/GameState") as State
 	housing = Housing.new(state)
 	var background := ColorRect.new()
 	background.color = Color("392e2c")
