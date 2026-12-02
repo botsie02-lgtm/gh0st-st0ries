@@ -110,6 +110,14 @@ run wave03-stage-b-resume --script res://tests/integration/wave03_stage_b_test.g
 run wave03-stage-b-check --script res://tests/integration/wave03_stage_b_test.gd -- --test-memory check
 fresh wave03-stage-b-alternative
 run wave03-stage-b-alternative --script res://tests/integration/wave03_stage_b_test.gd -- --test-memory alternative
+fresh wave03-final
+run wave03-final-seed --verbose --script res://tests/integration/wave03_final_test.gd -- --test-memory seed
+run wave03-final-resume --verbose --script res://tests/integration/wave03_final_test.gd -- --test-memory resume
+run wave03-final-check --verbose --script res://tests/integration/wave03_final_test.gd -- --test-memory check
+fresh wave03-final-alternative
+run wave03-final-alternative --verbose --script res://tests/integration/wave03_final_test.gd -- --test-memory alternative
+fresh wave03-final-legacy
+run wave03-final-legacy --verbose --script res://tests/integration/wave03_final_test.gd -- --test-memory legacy
 # No test should ever create the production filename even in disposable directories.
 if find "$scratch" -name 'employee_profile.json*' -print | grep -q .; then
   echo "Production profile was touched by tests."
