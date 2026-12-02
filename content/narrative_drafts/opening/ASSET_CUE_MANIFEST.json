@@ -1,0 +1,154 @@
+{
+  "status": "production requests only; not asset paths",
+  "art": [
+    {
+      "id": "player_presets",
+      "owner": "W12",
+      "requirement": "PLAYER-01/02/03; 16x24, 4 directions, 3-frame walk where practical",
+      "nodes": "identity, street, office",
+      "equivalent": "neutral clothing; no fixed demographic"
+    },
+    {
+      "id": "street_tiles",
+      "owner": "W12",
+      "requirement": "16px tile atlas; wet road, pavement, curb, takeaway front, shelter, bench, lamp",
+      "nodes": "rz.street",
+      "equivalent": "separate navigable pavement, ordinary exit"
+    },
+    {
+      "id": "bus_ordinary",
+      "owner": "W12",
+      "requirement": "pixel sprite side view, door open/closed; separate normal reflection",
+      "nodes": "rz.ordinary",
+      "equivalent": "normal number, wheel/reflection aligned"
+    },
+    {
+      "id": "bus_anomaly",
+      "owner": "W12",
+      "requirement": "reuse bus body, alternate display HOME VIA REQUEST / OUT OF SERVICE; independent reflection layer",
+      "nodes": "rz.threshold",
+      "equivalent": "position discrepancy; static split view substitute"
+    },
+    {
+      "id": "timetable",
+      "owner": "W12",
+      "requirement": "shelter prop and readable text panel",
+      "nodes": "rz.timetable",
+      "equivalent": "extra line behind printed list; not colour only"
+    },
+    {
+      "id": "bag_seat",
+      "owner": "W12",
+      "requirement": "ordinary shopping bag prop and empty seat close-up with matching folded bag",
+      "nodes": "rz.seat",
+      "equivalent": "describe similarity, dry folded bag, player's bag remains"
+    },
+    {
+      "id": "ticket_machine",
+      "owner": "W12",
+      "requirement": "machine close-up, blank wet-edge paper in tray",
+      "nodes": "rz.ticket",
+      "equivalent": "readable blank slip description"
+    },
+    {
+      "id": "door_driver",
+      "owner": "W12",
+      "requirement": "optional framed entrance, driver obscured by glare, handrail, visible pavement",
+      "nodes": "rz.approach",
+      "equivalent": "no face reveal; text alternative"
+    },
+    {
+      "id": "passenger",
+      "owner": "W12",
+      "requirement": "optional generic 16x24 sprite",
+      "nodes": "rz.passenger",
+      "equivalent": "no named identity"
+    },
+    {
+      "id": "office_tiles",
+      "owner": "W12",
+      "requirement": "16px tile floor, wall, reception desk, exit, table, chairs, shelves",
+      "nodes": "of.reception",
+      "equivalent": "warm desk light, clear navigation"
+    },
+    {
+      "id": "office_props",
+      "owner": "W12",
+      "requirement": "printer, clip, herb tins, equipment, dispatch board, kettle, mugs, notice",
+      "nodes": "of.menu",
+      "equivalent": "each inspectable labelled; text in script"
+    },
+    {
+      "id": "coworkers",
+      "owner": "W12",
+      "requirement": "5 distinct 16x24 sprites, 4 facing directions; 96x96 portraits",
+      "nodes": "of.menu, or.welcome",
+      "equivalent": "Nessa short raincoat, Ivo glasses, Tamsin shoulder bag, Anik cardigan, Leda key ring; names in text"
+    },
+    {
+      "id": "training_cards",
+      "owner": "W12",
+      "requirement": "optional 2 clocks (2 vs 3 hands), cardboard box with label, hallway log",
+      "nodes": "as.observation, as.procedure, as.withdrawal",
+      "equivalent": "text always sufficient"
+    },
+    {
+      "id": "contact_offer",
+      "owner": "W12",
+      "requirement": "optional unbranded paper/terminal panel; no card item",
+      "nodes": "rz.contact, or.offer.details",
+      "equivalent": "Local Contractor neutral, no final logo"
+    }
+  ],
+  "cues": [
+    {
+      "id": "street_ambience",
+      "owner": "W13",
+      "trigger": "rz.street",
+      "sound": "wet road wash, distant mop/shop sounds",
+      "caption": "[Rainwater hisses under distant tyres.]",
+      "lifecycle": "loop, fade on street exit"
+    },
+    {
+      "id": "bus_arrival",
+      "owner": "W13",
+      "trigger": "rz.ordinary",
+      "sound": "ordinary engine and indicator",
+      "caption": "[A bus arrives, then pulls away.]",
+      "lifecycle": "one shot"
+    },
+    {
+      "id": "bus_anomaly",
+      "owner": "W13",
+      "trigger": "rz.threshold",
+      "sound": "restrained engine silence and door click; no loud sting",
+      "caption": "[The engine falls quiet. The doors open.]",
+      "lifecycle": "one shot; no observation awarded"
+    },
+    {
+      "id": "office_ambience",
+      "owner": "W13",
+      "trigger": "of.reception",
+      "sound": "quiet fan and printer",
+      "caption": "[A fan hums; a printer clicks.]",
+      "lifecycle": "loop, fade on office exit"
+    },
+    {
+      "id": "ui_confirm",
+      "owner": "W13",
+      "trigger": "checkpoint success",
+      "sound": "soft neutral confirm",
+      "caption": "Visible saved/status confirmation; no audio dependence",
+      "lifecycle": "one shot only on confirmed success; optional"
+    },
+    {
+      "id": "opening_theme",
+      "owner": "W13",
+      "trigger": "rz.street",
+      "sound": "optional original restrained music motif",
+      "caption": "No information conveyed; optional music indicator",
+      "lifecycle": "low volume, fade before threshold or scene exit"
+    }
+  ],
+  "global": "Nearest-neighbor 16px grid; no licensed assets or brand lock. Use text equivalent when art missing or motion reduced; cues may be silent. All dialogue captioned. No evidence granted from cues."
+}

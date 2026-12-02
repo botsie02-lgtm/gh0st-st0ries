@@ -1,0 +1,1171 @@
+{
+  "format": "editorial-opening-v1 (not runtime schema)",
+  "status": "working prototype text; not final canon",
+  "base": "71caf17aff0430395ed9e773fd49171d5df9e9c1",
+  "observations": [
+    "reflection",
+    "ticket",
+    "seat",
+    "timetable"
+  ],
+  "scenes": [
+    {
+      "id": "street",
+      "owner": "W05",
+      "minutes": [
+        2,
+        3
+      ],
+      "entry": "rz.street",
+      "nodes": [
+        {
+          "id": "rz.street",
+          "kind": "direction",
+          "copy": "Wet pavement. A takeaway shop closes; an ordinary bus idles across the street. The shelter is lit. Keep the pavement exit visible. Player carries a small ordinary shopping bag as a visual prop, never an inventory item.",
+          "next": "rz.street.menu",
+          "cues": [
+            "street_ambience",
+            "opening_theme"
+          ]
+        },
+        {
+          "id": "rz.street.menu",
+          "kind": "choice",
+          "copy": "What would you like to do?",
+          "choices": [
+            {
+              "id": "rz.c.shop",
+              "label": "Look at the takeaway shop",
+              "target": "rz.shop"
+            },
+            {
+              "id": "rz.c.phone",
+              "label": "Check your phone",
+              "target": "rz.phone"
+            },
+            {
+              "id": "rz.c.timetable",
+              "label": "Read the timetable",
+              "target": "rz.timetable"
+            },
+            {
+              "id": "rz.c.passenger",
+              "label": "Speak to the passenger",
+              "target": "rz.passenger"
+            },
+            {
+              "id": "rz.c.wait",
+              "label": "Wait for the bus",
+              "target": "rz.ordinary"
+            },
+            {
+              "id": "rz.c.defer_early",
+              "label": "Leave for now",
+              "target": "exit.defer"
+            }
+          ]
+        },
+        {
+          "id": "rz.shop",
+          "kind": "narrator",
+          "copy": "The takeaway shop has stacked its chairs. A handwritten sign reads: BACK TOMORROW. Someone inside is mopping around the last chair.",
+          "next": "rz.street.menu"
+        },
+        {
+          "id": "rz.phone",
+          "kind": "narrator",
+          "copy": "Battery low. No new messages. The screen reflects the shelter light.",
+          "next": "rz.street.menu"
+        },
+        {
+          "id": "rz.timetable",
+          "kind": "narrator",
+          "copy": "The printed route list ends above a thin extra line. The line looks like writing on the glass behind the paper, not ink on the timetable.",
+          "next": "rz.street.menu",
+          "observe_on_ack": "timetable"
+        },
+        {
+          "id": "rz.passenger",
+          "kind": "Passenger",
+          "copy": "You waiting for the last one too?",
+          "next": "rz.passenger.menu"
+        },
+        {
+          "id": "rz.passenger.menu",
+          "kind": "choice",
+          "copy": "",
+          "choices": [
+            {
+              "id": "rz.c.yes",
+              "label": "Yes.",
+              "target": "rz.passenger.yes"
+            },
+            {
+              "id": "rz.c.unsure",
+              "label": "I'm not sure this is mine.",
+              "target": "rz.passenger.unsure"
+            },
+            {
+              "id": "rz.c.silent",
+              "label": "Say nothing.",
+              "target": "rz.passenger.silent"
+            }
+          ]
+        },
+        {
+          "id": "rz.passenger.yes",
+          "kind": "Passenger",
+          "copy": "Shouldn't be long. Unless they've changed the timetable again.",
+          "next": "rz.street.menu"
+        },
+        {
+          "id": "rz.passenger.unsure",
+          "kind": "Passenger",
+          "copy": "Fair enough. They moved my stop last month.",
+          "next": "rz.street.menu"
+        },
+        {
+          "id": "rz.passenger.silent",
+          "kind": "narrator",
+          "copy": "The passenger shifts their bag to make room on the bench.",
+          "next": "rz.street.menu"
+        },
+        {
+          "id": "rz.ordinary",
+          "kind": "direction",
+          "copy": "An ordinary bus pulls up with a normal route number. The passenger boards. Its wheels and reflection move together. It leaves; the street is quiet. Caption: [A bus arrives, then pulls away.]",
+          "next": "rz.threshold",
+          "cues": [
+            "bus_arrival"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "threshold",
+      "owner": "W05",
+      "minutes": [
+        2,
+        3
+      ],
+      "entry": "rz.threshold",
+      "nodes": [
+        {
+          "id": "rz.threshold",
+          "kind": "direction",
+          "copy": "A second vehicle approaches. Its display reads HOME VIA REQUEST. Doors open. The bus stands still; the reflection can be inspected separately. Keep the normal pavement in frame. Caption: [The engine falls quiet. The doors open.]",
+          "next": "rz.threshold.menu",
+          "cues": [
+            "bus_anomaly"
+          ]
+        },
+        {
+          "id": "rz.threshold.menu",
+          "kind": "choice",
+          "copy": "The doors are open.",
+          "choices": [
+            {
+              "id": "rz.c.reflection",
+              "label": "Compare the bus and its reflection",
+              "target": "rz.reflection"
+            },
+            {
+              "id": "rz.c.seat",
+              "label": "Look through the side window",
+              "target": "rz.seat"
+            },
+            {
+              "id": "rz.c.ticket",
+              "label": "Look at the ticket machine from the pavement",
+              "target": "rz.ticket"
+            },
+            {
+              "id": "rz.c.approach",
+              "label": "Approach the open door",
+              "target": "rz.approach"
+            },
+            {
+              "id": "rz.c.back",
+              "label": "Step back",
+              "target": "rz.nessa"
+            }
+          ]
+        },
+        {
+          "id": "rz.reflection",
+          "kind": "narrator",
+          "copy": "The bus is beside the shelter. In the wet road, its reflection is still at the previous intersection. The reflection moves only after the bus has stopped.",
+          "next": "rz.threshold.menu",
+          "observe_on_ack": "reflection"
+        },
+        {
+          "id": "rz.seat",
+          "kind": "narrator",
+          "copy": "A shopping bag like the one you are carrying rests on an empty seat. It is dry and neatly folded. Your own bag is still with you.",
+          "next": "rz.threshold.menu",
+          "observe_on_ack": "seat"
+        },
+        {
+          "id": "rz.ticket",
+          "kind": "narrator",
+          "copy": "The ticket machine prints a blank rectangle with a wet edge. There is no destination, fare or date on it. It remains in the tray.",
+          "next": "rz.threshold.menu",
+          "observe_on_ack": "ticket"
+        },
+        {
+          "id": "rz.approach",
+          "kind": "direction",
+          "copy": "Frame the entrance without hiding the pavement. The driver's face is obscured by ordinary glare. No timed input, pursuit, damage or irreversible boarding.",
+          "next": "rz.driver"
+        },
+        {
+          "id": "rz.driver",
+          "kind": "Driver",
+          "copy": "One return, already paid.",
+          "next": "rz.door.menu"
+        },
+        {
+          "id": "rz.door.menu",
+          "kind": "choice",
+          "copy": "",
+          "choices": [
+            {
+              "id": "rz.c.door_ticket",
+              "label": "Inspect the paper in the tray",
+              "target": "rz.ticket"
+            },
+            {
+              "id": "rz.c.door_inside",
+              "label": "Look just inside the doorway",
+              "target": "rz.inside"
+            },
+            {
+              "id": "rz.c.door_leave",
+              "label": "Back onto the pavement",
+              "target": "rz.nessa"
+            }
+          ]
+        },
+        {
+          "id": "rz.inside",
+          "kind": "narrator",
+          "copy": "A second handrail moves as though somebody is holding it. The doorway remains open. The pavement is still there.",
+          "next": "rz.door.menu"
+        },
+        {
+          "id": "rz.nessa",
+          "kind": "Nessa",
+          "copy": "Excuse me. Which bus are you looking at?",
+          "next": "rz.nessa.menu"
+        },
+        {
+          "id": "rz.nessa.menu",
+          "kind": "choice",
+          "copy": "",
+          "choices": [
+            {
+              "id": "rz.c.say_reflection",
+              "label": "The reflection didn't arrive with it.",
+              "target": "rz.nessa.detail",
+              "requires_observation": "reflection"
+            },
+            {
+              "id": "rz.c.say_ticket",
+              "label": "There's something wrong with the ticket.",
+              "target": "rz.nessa.detail",
+              "requires_observation": "ticket"
+            },
+            {
+              "id": "rz.c.say_seat",
+              "label": "There's a bag on a seat that looks like mine.",
+              "target": "rz.nessa.detail",
+              "requires_observation": "seat"
+            },
+            {
+              "id": "rz.c.say_timetable",
+              "label": "There was an extra line on the timetable.",
+              "target": "rz.nessa.detail",
+              "requires_observation": "timetable"
+            },
+            {
+              "id": "rz.c.say_unsure",
+              "label": "I don't know.",
+              "target": "rz.nessa.uncertain"
+            },
+            {
+              "id": "rz.c.say_private",
+              "label": "I'd rather not talk about it.",
+              "target": "rz.nessa.private"
+            }
+          ]
+        },
+        {
+          "id": "rz.nessa.detail",
+          "kind": "Nessa",
+          "copy": "All right. That's worth writing down. Stay on this side if you like.",
+          "next": "rz.depart"
+        },
+        {
+          "id": "rz.nessa.uncertain",
+          "kind": "Nessa",
+          "copy": "That's fine. You don't have to decide what it is.",
+          "next": "rz.depart"
+        },
+        {
+          "id": "rz.nessa.private",
+          "kind": "Nessa",
+          "copy": "Understood. I'll give you some room.",
+          "next": "rz.depart"
+        },
+        {
+          "id": "rz.depart",
+          "kind": "direction",
+          "copy": "The bus display changes to OUT OF SERVICE. Doors close; it leaves. Do not show or describe the reflection discrepancy here to players who did not inspect it. Caption: [The doors shut. The vehicle pulls away.]",
+          "next": "rz.contact"
+        },
+        {
+          "id": "rz.contact",
+          "kind": "Nessa",
+          "copy": "I'm Nessa Vale. I work for a local contractor. We've had a complaint about this stop. I'm not here to sell you anything.",
+          "next": "rz.contact2"
+        },
+        {
+          "id": "rz.contact2",
+          "kind": "Nessa",
+          "copy": "If you want to give an account, our office can take one. You don't owe me a statement. You can go home and think about it.",
+          "next": "rz.contact.menu"
+        },
+        {
+          "id": "rz.contact.menu",
+          "kind": "choice",
+          "copy": "",
+          "choices": [
+            {
+              "id": "rz.c.contact_now",
+              "label": "I'd like to visit the office.",
+              "target": "rz.contact.now"
+            },
+            {
+              "id": "rz.c.contact_later",
+              "label": "Maybe another time.",
+              "target": "rz.contact.later"
+            },
+            {
+              "id": "rz.c.contact_decline",
+              "label": "No, thank you.",
+              "target": "rz.contact.no"
+            }
+          ]
+        },
+        {
+          "id": "rz.contact.now",
+          "kind": "Nessa",
+          "copy": "Reception is staffed tomorrow. Just ask for intake. I'll leave a note that you might come by.",
+          "next": "exit.route_proceed"
+        },
+        {
+          "id": "rz.contact.later",
+          "kind": "Nessa",
+          "copy": "Of course. The office is available if you change your mind. Take care getting home.",
+          "next": "exit.route_defer"
+        },
+        {
+          "id": "rz.contact.no",
+          "kind": "Nessa",
+          "copy": "All right. I won't ask again. You can contact the office yourself if you ever want to.",
+          "next": "exit.route_defer"
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "owner": "W07",
+      "minutes": [
+        1,
+        2
+      ],
+      "entry": "of.reception",
+      "nodes": [
+        {
+          "id": "of.reception",
+          "kind": "direction",
+          "copy": "Next day. Modest rented office beside a shuttered appliance repair shop. Unbranded Local Contractor sign. Warm desk lamp, faded lino, mismatched chairs and visible exit. Caption: [A fan hums; a printer clicks.]",
+          "next": "of.menu",
+          "cues": [
+            "office_ambience"
+          ]
+        },
+        {
+          "id": "of.menu",
+          "kind": "choice",
+          "copy": "Reception",
+          "choices": [
+            {
+              "id": "of.c.sign",
+              "label": "Read the sign-in notice",
+              "target": "of.sign"
+            },
+            {
+              "id": "of.c.printer",
+              "label": "Inspect the printer",
+              "target": "of.printer"
+            },
+            {
+              "id": "of.c.herbs",
+              "label": "Look at the windowsill",
+              "target": "of.herbs"
+            },
+            {
+              "id": "of.c.equipment",
+              "label": "Inspect the equipment shelf",
+              "target": "of.equipment"
+            },
+            {
+              "id": "of.c.board",
+              "label": "Read the dispatch board",
+              "target": "of.board"
+            },
+            {
+              "id": "of.c.tea",
+              "label": "Look at the tea station",
+              "target": "of.tea"
+            },
+            {
+              "id": "of.c.nessa",
+              "label": "Talk to Nessa",
+              "target": "of.nessa"
+            },
+            {
+              "id": "of.c.ivo",
+              "label": "Talk to Ivo",
+              "target": "of.ivo"
+            },
+            {
+              "id": "of.c.tamsin",
+              "label": "Talk to Tamsin",
+              "target": "of.tamsin"
+            },
+            {
+              "id": "of.c.leda",
+              "label": "Talk to Leda",
+              "target": "of.leda"
+            },
+            {
+              "id": "of.c.intake",
+              "label": "Speak to Anik",
+              "target": "of.anik"
+            },
+            {
+              "id": "of.c.leave",
+              "label": "Return to terminal",
+              "target": "exit.office_leave"
+            }
+          ]
+        },
+        {
+          "id": "of.sign",
+          "kind": "narrator",
+          "copy": "LOCAL CONTRACTOR — RECEPTION. Visitors: please wait here. No personal address required for an incident account.",
+          "next": "of.menu"
+        },
+        {
+          "id": "of.printer",
+          "kind": "narrator",
+          "copy": "The printer's paper tray is held shut with a binder clip. A note says: PLEASE DO NOT FEED IT TWICE.",
+          "next": "of.menu"
+        },
+        {
+          "id": "of.herbs",
+          "kind": "narrator",
+          "copy": "Three soup tins hold herbs. Two have handwritten labels; the third says PROBABLY MINT.",
+          "next": "of.menu"
+        },
+        {
+          "id": "of.equipment",
+          "kind": "narrator",
+          "copy": "A repaired flashlight and several labelled cases sit behind a counter. Nothing here is offered as free equipment.",
+          "next": "of.menu"
+        },
+        {
+          "id": "of.board",
+          "kind": "narrator",
+          "copy": "Two local work orders, a reminder about an overdue invoice, and a note: IF IN DOUBT, CALL DISPATCH.",
+          "next": "of.menu"
+        },
+        {
+          "id": "of.tea",
+          "kind": "narrator",
+          "copy": "A kettle, mismatched mugs and a recipe card. A note reads: IF YOU USE THE LAST TEABAG, WRITE IT ON THE LIST.",
+          "next": "of.menu"
+        },
+        {
+          "id": "of.nessa",
+          "kind": "Nessa",
+          "copy": "Morning. The printer has decided it's on annual leave. Anik can take your account when you're ready.",
+          "next": "of.menu"
+        },
+        {
+          "id": "of.ivo",
+          "kind": "Ivo",
+          "copy": "Mind the shelf. It's not company property until I find the receipt. That doesn't mean you can take it home.",
+          "next": "of.menu"
+        },
+        {
+          "id": "of.tamsin",
+          "kind": "Tamsin",
+          "copy": "Reception's the chair with all four feet. The others are technically chairs.",
+          "next": "of.menu"
+        },
+        {
+          "id": "of.leda",
+          "kind": "Leda",
+          "copy": "Tea's there. The exit isn't locked. If you need a minute, take one.",
+          "next": "of.menu"
+        },
+        {
+          "id": "of.anik",
+          "kind": "Anik",
+          "copy": "I'm Anik Sorel. If you'd like to talk, the small table is free. No appointment needed.",
+          "next": "of.anik.menu"
+        },
+        {
+          "id": "of.anik.menu",
+          "kind": "choice",
+          "copy": "",
+          "choices": [
+            {
+              "id": "of.c.start_intake",
+              "label": "Start the intake interview",
+              "target": "exit.intake"
+            },
+            {
+              "id": "of.c.not_yet",
+              "label": "Not yet",
+              "target": "of.menu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "intake",
+      "owner": "W03",
+      "minutes": [
+        3,
+        4
+      ],
+      "entry": "in.start",
+      "nodes": [
+        {
+          "id": "in.start",
+          "kind": "direction",
+          "copy": "Sit at a small table in ordinary office light. A blank fictional incident form, water and pen. No real personal details requested.",
+          "next": "in.hello"
+        },
+        {
+          "id": "in.hello",
+          "kind": "Anik",
+          "copy": "Before we begin: this is voluntary. Tell me what you noticed, not what you think I want to hear. You can leave at any time.",
+          "next": "in.account"
+        },
+        {
+          "id": "in.account",
+          "kind": "choice",
+          "copy": "What would you like to describe? Choose another detail or continue.",
+          "choices": [
+            {
+              "id": "in.c.reflection",
+              "label": "The bus and its reflection moved differently.",
+              "target": "in.reflection",
+              "requires_observation": "reflection"
+            },
+            {
+              "id": "in.c.ticket",
+              "label": "The ticket was blank and wet at the edge.",
+              "target": "in.ticket",
+              "requires_observation": "ticket"
+            },
+            {
+              "id": "in.c.seat",
+              "label": "A bag like mine was already on a seat.",
+              "target": "in.seat",
+              "requires_observation": "seat"
+            },
+            {
+              "id": "in.c.timetable",
+              "label": "An extra line appeared behind the timetable.",
+              "target": "in.timetable",
+              "requires_observation": "timetable"
+            },
+            {
+              "id": "in.c.uncertain",
+              "label": "I don't know what I saw.",
+              "target": "in.uncertain"
+            },
+            {
+              "id": "in.c.private",
+              "label": "I'd rather not describe it.",
+              "target": "in.private"
+            },
+            {
+              "id": "in.c.finish_account",
+              "label": "Continue",
+              "target": "in.scope"
+            },
+            {
+              "id": "in.c.defer_account",
+              "label": "Leave for now",
+              "target": "exit.defer"
+            }
+          ]
+        },
+        {
+          "id": "in.reflection",
+          "kind": "Anik",
+          "copy": "A difference between the vehicle and its reflection. I'll write that without deciding why it happened.",
+          "next": "in.account"
+        },
+        {
+          "id": "in.ticket",
+          "kind": "Anik",
+          "copy": "A blank printed slip with a wet edge. No claim about who printed it.",
+          "next": "in.account"
+        },
+        {
+          "id": "in.seat",
+          "kind": "Anik",
+          "copy": "A similar bag in another place. We don't know whether it was the same bag.",
+          "next": "in.account"
+        },
+        {
+          "id": "in.timetable",
+          "kind": "Anik",
+          "copy": "An extra line behind the printed list. We don't know whether anyone else saw it.",
+          "next": "in.account"
+        },
+        {
+          "id": "in.uncertain",
+          "kind": "Anik",
+          "copy": "You can write 'I don't know'. We have a box for it. It's just very small.",
+          "next": "in.scope"
+        },
+        {
+          "id": "in.private",
+          "kind": "Anik",
+          "copy": "That's all right. We can leave the account blank.",
+          "next": "in.scope"
+        },
+        {
+          "id": "in.scope",
+          "kind": "Nessa",
+          "copy": "We investigate complaints other people can't always reproduce. Some are dangerous. We're not a hospital, police service or fortune teller. We don't have a name for everything.",
+          "next": "in.questions"
+        },
+        {
+          "id": "in.questions",
+          "kind": "choice",
+          "copy": "",
+          "choices": [
+            {
+              "id": "in.c.pay",
+              "label": "What would I be paid?",
+              "target": "in.pay"
+            },
+            {
+              "id": "in.c.risk",
+              "label": "Is the work dangerous?",
+              "target": "in.risk"
+            },
+            {
+              "id": "in.c.what",
+              "label": "What was that bus?",
+              "target": "in.what"
+            },
+            {
+              "id": "in.c.assess",
+              "label": "Continue to the practice exercises",
+              "target": "as.start"
+            },
+            {
+              "id": "in.c.skip_all",
+              "label": "Skip the practice exercises",
+              "target": "as.done"
+            },
+            {
+              "id": "in.c.defer_questions",
+              "label": "Leave for now",
+              "target": "exit.defer"
+            }
+          ]
+        },
+        {
+          "id": "in.pay",
+          "kind": "Nessa",
+          "copy": "There is a trainee role. The offer lists the starting allowance and room. You can read it before deciding.",
+          "next": "in.questions"
+        },
+        {
+          "id": "in.risk",
+          "kind": "Nessa",
+          "copy": "Some assignments are dangerous. You can withdraw and report why. We would rather read an incomplete report than look for a missing employee.",
+          "next": "in.questions"
+        },
+        {
+          "id": "in.what",
+          "kind": "Nessa",
+          "copy": "I don't know. I've read three accounts that disagree. Yours doesn't have to make them agree.",
+          "next": "in.questions"
+        },
+        {
+          "id": "as.start",
+          "kind": "Anik",
+          "copy": "These are tabletop exercises. Nothing here is a live incident. No score, no hidden test. Stop or skip whenever you like.",
+          "next": "as.observation"
+        },
+        {
+          "id": "as.observation",
+          "kind": "direction",
+          "copy": "Two printed drawings of an ordinary waiting room. Left clock has two hands; right clock has three. Display the same text under the drawings at all times.",
+          "next": "as.obs.menu"
+        },
+        {
+          "id": "as.obs.menu",
+          "kind": "choice",
+          "copy": "What can you report from the drawings?",
+          "choices": [
+            {
+              "id": "as.c.obs_concrete",
+              "label": "The clocks have different numbers of hands.",
+              "target": "as.obs.good"
+            },
+            {
+              "id": "as.c.obs_cause",
+              "label": "Someone must have changed time.",
+              "target": "as.obs.cause"
+            },
+            {
+              "id": "as.c.obs_unsure",
+              "label": "I can't tell what caused it.",
+              "target": "as.obs.unsure"
+            },
+            {
+              "id": "as.c.obs_skip",
+              "label": "Skip this exercise",
+              "target": "as.procedure"
+            },
+            {
+              "id": "as.c.obs_defer",
+              "label": "Leave for now",
+              "target": "exit.defer"
+            }
+          ]
+        },
+        {
+          "id": "as.obs.good",
+          "kind": "Anik",
+          "copy": "Exactly. That's a difference you can describe without inventing a cause.",
+          "next": "as.obs.next"
+        },
+        {
+          "id": "as.obs.cause",
+          "kind": "Anik",
+          "copy": "Perhaps. But the drawing only establishes that the hands differ. Keep cause and observation separate.",
+          "next": "as.obs.next"
+        },
+        {
+          "id": "as.obs.unsure",
+          "kind": "Anik",
+          "copy": "Good to keep cause uncertain. You can still note that the left clock has two hands and the right has three.",
+          "next": "as.obs.next"
+        },
+        {
+          "id": "as.obs.next",
+          "kind": "choice",
+          "copy": "",
+          "choices": [
+            {
+              "id": "as.c.obs_retry",
+              "label": "Try again",
+              "target": "as.observation"
+            },
+            {
+              "id": "as.c.obs_next",
+              "label": "Next exercise",
+              "target": "as.procedure"
+            },
+            {
+              "id": "as.c.obs_finish",
+              "label": "Finish exercises now",
+              "target": "as.done"
+            }
+          ]
+        },
+        {
+          "id": "as.procedure",
+          "kind": "direction",
+          "copy": "A training card reads: Before opening an unfamiliar training box, read its handling label or ask the clerk. A plain empty cardboard box is marked TRAINING ONLY. Not a test Story prop.",
+          "next": "as.proc.menu"
+        },
+        {
+          "id": "as.proc.menu",
+          "kind": "choice",
+          "copy": "What would you do?",
+          "choices": [
+            {
+              "id": "as.c.proc_read",
+              "label": "Read the handling label.",
+              "target": "as.proc.read"
+            },
+            {
+              "id": "as.c.proc_ask",
+              "label": "Ask the clerk first.",
+              "target": "as.proc.ask"
+            },
+            {
+              "id": "as.c.proc_open",
+              "label": "Open the box without checking.",
+              "target": "as.proc.open"
+            },
+            {
+              "id": "as.c.proc_skip",
+              "label": "Skip this exercise",
+              "target": "as.withdrawal"
+            },
+            {
+              "id": "as.c.proc_defer",
+              "label": "Leave for now",
+              "target": "exit.defer"
+            }
+          ]
+        },
+        {
+          "id": "as.proc.read",
+          "kind": "Ivo",
+          "copy": "That's it. Check the instruction before you touch the object. It's cardboard today. It might not be next time.",
+          "next": "as.proc.next"
+        },
+        {
+          "id": "as.proc.ask",
+          "kind": "Ivo",
+          "copy": "Good. Asking is allowed. Especially if the label is missing.",
+          "next": "as.proc.next"
+        },
+        {
+          "id": "as.proc.open",
+          "kind": "Ivo",
+          "copy": "No harm done here. Next time, read the instruction first or ask me. We don't get extra pay for guessing.",
+          "next": "as.proc.next"
+        },
+        {
+          "id": "as.proc.next",
+          "kind": "choice",
+          "copy": "",
+          "choices": [
+            {
+              "id": "as.c.proc_retry",
+              "label": "Try again",
+              "target": "as.procedure"
+            },
+            {
+              "id": "as.c.proc_next",
+              "label": "Next exercise",
+              "target": "as.withdrawal"
+            },
+            {
+              "id": "as.c.proc_finish",
+              "label": "Finish exercises now",
+              "target": "as.done"
+            }
+          ]
+        },
+        {
+          "id": "as.withdrawal",
+          "kind": "direction",
+          "copy": "Printed simulation log: A hallway appears longer on the second inspection. The marked exit remains reachable. No person is reported missing. Read this as text; no timed audio test.",
+          "next": "as.with.menu"
+        },
+        {
+          "id": "as.with.menu",
+          "kind": "choice",
+          "copy": "How would you respond?",
+          "choices": [
+            {
+              "id": "as.c.with_report",
+              "label": "Record the change and withdraw.",
+              "target": "as.with.report"
+            },
+            {
+              "id": "as.c.with_help",
+              "label": "Ask for assistance from the exit.",
+              "target": "as.with.help"
+            },
+            {
+              "id": "as.c.with_press",
+              "label": "Continue deeper.",
+              "target": "as.with.press"
+            },
+            {
+              "id": "as.c.with_skip",
+              "label": "Skip this exercise",
+              "target": "as.done"
+            },
+            {
+              "id": "as.c.with_defer",
+              "label": "Leave for now",
+              "target": "exit.defer"
+            }
+          ]
+        },
+        {
+          "id": "as.with.report",
+          "kind": "Tamsin",
+          "copy": "A clean withdrawal is a result. Don't make me write two incident reports.",
+          "next": "as.with.next"
+        },
+        {
+          "id": "as.with.help",
+          "kind": "Tamsin",
+          "copy": "Good. Get somewhere familiar before you ask for a second set of eyes.",
+          "next": "as.with.next"
+        },
+        {
+          "id": "as.with.press",
+          "kind": "Tamsin",
+          "copy": "You could, but you haven't got a reason to risk losing the exit. Try documenting it from somewhere you know.",
+          "next": "as.with.next"
+        },
+        {
+          "id": "as.with.next",
+          "kind": "choice",
+          "copy": "",
+          "choices": [
+            {
+              "id": "as.c.with_retry",
+              "label": "Try again",
+              "target": "as.withdrawal"
+            },
+            {
+              "id": "as.c.with_next",
+              "label": "Finish exercises",
+              "target": "as.done"
+            }
+          ]
+        },
+        {
+          "id": "as.done",
+          "kind": "Anik",
+          "copy": "That's enough for today. None of these exercises decides whether you get an offer. You can ask us questions on your first shift if you choose to join.",
+          "next": "exit.intake_complete"
+        }
+      ]
+    },
+    {
+      "id": "offer_orientation",
+      "owner": "W03",
+      "minutes": [
+        2,
+        3
+      ],
+      "entry": "or.route",
+      "nodes": [
+        {
+          "id": "or.route",
+          "kind": "branch",
+          "copy": "Authoritative employment check at orientation checkpoint.",
+          "branches": [
+            {
+              "condition": "employed",
+              "target": "or.welcome"
+            },
+            {
+              "condition": "unemployed",
+              "target": "or.offer"
+            }
+          ]
+        },
+        {
+          "id": "or.offer",
+          "kind": "Nessa",
+          "copy": "We can offer you a trainee position with Local Contractor. Read the details. You don't have to accept today, or at all.",
+          "next": "or.offer.details"
+        },
+        {
+          "id": "or.offer.details",
+          "kind": "ui",
+          "copy": "LOCAL CONTRACTOR — TRAINEE OFFER\\nInitial trainee clearance. One-time starter allowance: 150 game dollars. Starter dorm entitlement. Fictional employment only; no real payment or agreement.",
+          "next": "or.offer.menu"
+        },
+        {
+          "id": "or.offer.menu",
+          "kind": "choice",
+          "copy": "",
+          "choices": [
+            {
+              "id": "or.c.accept",
+              "label": "Accept employment",
+              "target": "exit.join"
+            },
+            {
+              "id": "or.c.defer",
+              "label": "Decide later",
+              "target": "or.later"
+            },
+            {
+              "id": "or.c.decline",
+              "label": "Decline employment",
+              "target": "or.no"
+            }
+          ]
+        },
+        {
+          "id": "or.later",
+          "kind": "Nessa",
+          "copy": "Of course. The offer will be here if you return.",
+          "next": "exit.defer"
+        },
+        {
+          "id": "or.no",
+          "kind": "Nessa",
+          "copy": "All right. Thank you for coming in. You can use the terminal and return if you change your mind.",
+          "next": "exit.defer"
+        },
+        {
+          "id": "or.join_error",
+          "kind": "ui",
+          "copy": "Employment could not be confirmed. Check your current status before retrying. No additional allowance will be requested if you are already employed.",
+          "next": "or.retry.menu"
+        },
+        {
+          "id": "or.retry.menu",
+          "kind": "choice",
+          "copy": "",
+          "choices": [
+            {
+              "id": "or.c.retry_join",
+              "label": "Check status and try again",
+              "target": "or.route"
+            },
+            {
+              "id": "or.c.leave_join",
+              "label": "Return to terminal",
+              "target": "exit.defer"
+            }
+          ]
+        },
+        {
+          "id": "or.welcome",
+          "kind": "Nessa",
+          "copy": "Welcome. We're small enough that you'll learn everyone's name and big enough to have three incompatible printers. Your terminal is your starting point.",
+          "next": "or.nessa"
+        },
+        {
+          "id": "or.nessa",
+          "kind": "Nessa",
+          "copy": "Check assignments and your employee status there. Don't tell me something's safe; tell me what you checked.",
+          "next": "or.anik"
+        },
+        {
+          "id": "or.anik",
+          "kind": "Anik",
+          "copy": "Intake and claims. The archive keeps what you actually discovered. If you stop a job, write why. Inconclusive is a perfectly respectable word.",
+          "next": "or.ivo"
+        },
+        {
+          "id": "or.ivo",
+          "kind": "Ivo",
+          "copy": "Equipment. The staff shop is on the internal browser. Check the catalogue and balance before buying. Your belongings stay yours. You don't need to buy anything right now.",
+          "next": "or.tamsin"
+        },
+        {
+          "id": "or.tamsin",
+          "kind": "Tamsin",
+          "copy": "Fieldwork. Some Stories look nothing like the last one. That doesn't make your equipment or your records disappear. If the corridor gets longer, we're allowed to be less ambitious.",
+          "next": "or.leda"
+        },
+        {
+          "id": "or.leda",
+          "kind": "Leda",
+          "copy": "I'm on dorms and dispatch. Your room's yours. You'll find it through the terminal. Laundry rules are on the board. If the shelf's crooked, blame me.",
+          "next": "or.end"
+        },
+        {
+          "id": "or.end",
+          "kind": "Nessa",
+          "copy": "That's everyone. Get settled before you take an assignment, if you like. Nobody is timing you.",
+          "next": "or.end.menu"
+        },
+        {
+          "id": "or.end.menu",
+          "kind": "choice",
+          "copy": "",
+          "choices": [
+            {
+              "id": "or.c.finish",
+              "label": "Finish orientation and open terminal",
+              "target": "exit.orientation_complete"
+            },
+            {
+              "id": "or.c.recap",
+              "label": "Hear the introductions again",
+              "target": "or.welcome"
+            },
+            {
+              "id": "or.c.pause",
+              "label": "Return to terminal for now",
+              "target": "exit.defer"
+            }
+          ]
+        },
+        {
+          "id": "or.save_error",
+          "kind": "ui",
+          "copy": "Orientation could not be saved. Employment and any existing allowance remain as recorded. Retry the checkpoint or return to the terminal.",
+          "next": "or.save.menu"
+        },
+        {
+          "id": "or.save.menu",
+          "kind": "choice",
+          "copy": "",
+          "choices": [
+            {
+              "id": "or.c.retry_complete",
+              "label": "Retry saving orientation",
+              "target": "exit.orientation_complete"
+            },
+            {
+              "id": "or.c.leave_complete",
+              "label": "Return to terminal",
+              "target": "exit.defer"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exits": {
+    "exit.defer": {
+      "action": "defer current saved phase; on success boot terminal; on failure stay and show error"
+    },
+    "exit.route_proceed": {
+      "action": "complete_step(route_zero, actually acknowledged observation map); on success starter office; on failure remain at contact choice"
+    },
+    "exit.route_defer": {
+      "action": "complete_step(route_zero, actually acknowledged observation map), then defer; on success boot; if defer fails after checkpoint, retry defer at intake phase without repeating completion"
+    },
+    "exit.office_leave": {
+      "action": "if phase complete return boot directly, otherwise defer current phase then boot"
+    },
+    "exit.intake": {
+      "action": "open intake scene; dispatch entry by saved phase (intake -> in.start; orientation -> or.route; complete -> return office)"
+    },
+    "exit.intake_complete": {
+      "action": "complete_step(intake); on success or.route; on failure stay at as.done"
+    },
+    "exit.join": {
+      "action": "invoke existing company service, confirm authoritative employment; success or.welcome; failure or.join_error; do not grant allowance from this script"
+    },
+    "exit.orientation_complete": {
+      "action": "complete_step(orientation) only with authoritative employment; success boot; failure or.save_error"
+    }
+  }
+}
