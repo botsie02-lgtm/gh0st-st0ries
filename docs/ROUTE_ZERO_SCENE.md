@@ -1,0 +1,23 @@
+# Route Zero — Worker 05 / Wave 03 Stage B
+
+Approved base e76a44289bed835df544c8158ba909d12e4f97fe. Entry res://scenes/route_zero/route_zero.tscn. Uses the existing exploration controller for cardinal movement, collision, touch and proximity; no shared code or prior test Story modified. A scene-local visual overlay replaces the placeholder board presentation without replacing its movement or input. The current shared controller lacks a renderer injection interface: the overlay intentionally attaches to its _board and temporarily disables its input/clears held direction during dialogue. Integration must review those private member dependencies if the controller changes.
+
+## Playable sequence
+Walk the wet pavement or use the equivalent readable choices. Inspect the takeaway, phone and timetable, talk to the passenger, choose to wait, see the ordinary bus and then the threshold. Deliberately inspect reflection, seat or ticket; approach the door only if desired, or step back to Nessa. No boarding, timed input, damage or forced observation. The JSON OPENING_SCRIPT.json is read directly, limited to W05 nodes; exact editorial IDs, dialogue, conditional choices and next links are retained. Five direction nodes use scene-local player-facing paraphrases to omit implementation instructions. Choice menus offer accessible direct inspection alternatives to walking.
+
+Pixel art uses Worker 12's street atlas, shelter, both timetables, buses, reflection, all three player presets with four-facing walk frames, Nessa and clue close-ups. The player bag and unnamed passenger use simple local geometry (approved fallback; no new persistent item). Ordinary bus reflection follows the vehicle; anomalous reflection remains offset until deliberate inspection, then catches up visually; reduced motion gives fixed comparative positions and the same inspection text. The departure does not expose the discrepancy. The road is scenery beyond the kerb, not a crossing or boarding area. No final lore or branding.
+
+Cue player is scene-local. Ordinary ambience starts at entry, arrival cue plays, threshold stops all normal sound before anomaly cue, departure restores ambience, success-only UI confirmation; captions use bank metadata independently of playback, plus authored scene copy. Mute and reduced motion toggles are scene-local. No evidence from sound, asset visibility or dialogue entry.
+
+## Persistence
+Only acknowledged nodes set sparse local true flags: reflection, ticket, seat, timetable. Reinspection idempotent. Early withdrawal calls defer() and discards local observations only on success. Contact choice completes route_zero with the map, then either navigates to office or defers intake and returns boot. Failed completion stays with pending evidence; failed second transaction offers retry deferral or office, without re-calling completion. Destination failures retain saved phase and provide retry; office unavailable can defer to terminal. Entry rejects inactive/deferred/legacy state. No rewards, Story rules or items. Service injection/navigation callable are test seams; production uses GameState and ResourceLoader.exists before change_scene_to_file.
+
+## Tests
+Run from root with approved Godot 4.7.x:
+```sh
+GODOT_BIN=godot bash tests/route_zero/run_route_zero_tests.sh
+```
+Uses disposable XDG directories and --test-memory, detached GameState fixtures, actual scene construction and controller movement/interaction, all 16 observation maps through real dialogue acknowledgement and contact choice handlers, zero evidence from cue/staging, no rewards, early withdrawal and resume, actual disk staging failure and reload, simulated deferral failure and unavailable destination. Navigation callback verifies paths and failure recovery without depending on office scene or mutating global profile. W06 owns shared harness registration; run the test script separately or register the --script phase. Actual cross-scene routing when office lands, physical keyboard/touch, visual timing/layout and listening require integrated/manual checks. No local Godot executable was available; this suite has not been executed by W05. Existing CI may not run it until W06 registration.
+
+## Review notes
+Instant grid steps with a visual walk-frame cycle rather than interpolated movement. Local art uses integer scaling where possible, fixed street map, static lighting, no particle rain. Local captions and options are readable independent of audio. No mid-encounter save; checkpoint resume repeats encounter if deferred early. Scope exclusively scenes/route_zero, content/route_zero, tests/route_zero and this document.
