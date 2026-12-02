@@ -15,7 +15,7 @@ run() {
   echo "::group::$label"
   timeout 180 "$GODOT_BIN" --headless --path . "$@" 2>&1 | tee "$log"
   # Godot can emit parser/runtime errors but exit zero. Check both.
-  if grep -E 'SCRIPT ERROR:|Parse Error:|^ERROR:' "$log"; then
+  if grep -E 'SCRIPT ERROR:|Parse Error:|^ERROR:|ObjectDB instances were leaked at exit' "$log"; then
     echo "Engine errors in $label"
     exit 1
   fi
@@ -94,7 +94,7 @@ run onboarding-check --script res://tests/onboarding/onboarding_test.gd -- --tes
 fresh pixel-assets
 run pixel-assets --script res://tests/assets/test_pixel_assets.gd -- --test-memory
 fresh audio
-run audio --script res://tests/audio/audio_test.gd -- --test-memory
+run audio --verbose --script res://tests/audio/audio_test.gd -- --test-memory
 fresh opening-contract
 run opening-contract --script res://tests/integration/opening_contract_test.gd -- --test-memory
 python3 tests/narrative/validate_opening.py

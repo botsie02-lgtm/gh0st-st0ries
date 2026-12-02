@@ -85,6 +85,11 @@ func _run() -> void:
 	_check(not ambient.playing and ambient.stream == null and mixer.active_cue("ambient").is_empty(), "scene exit stops and detaches stream")
 	root.add_child(mixer)
 	_check(mixer.play_cue("office_ambience"), "re-entry can play")
+	mixer.stop_all()
+	_check(not ambient.playing and ambient.stream == null and mixer.active_cue("ambient").is_empty(), "re-entry cleanup clears playback")
+	# AudioServer may retire stopped playback on a later mixer tick. Give the
+	# engine time to process those releases before destroying the scene.
+	await create_timer(0.15).timeout
 	mixer.free()
 	var missing := MissingPlayer.new()
 	root.add_child(missing)
@@ -94,5 +99,7 @@ func _run() -> void:
 	var before := captions
 	_check(not missing.play_cue("bus_anomaly") and captions == before + 1, "known missing audio still supplies caption")
 	missing.free()
+	await create_timer(0.15).timeout
+	await process_frame
 	print("Audio technical checks: %d failures (not a listening test)" % failures)
 	quit(0 if failures == 0 else 1)
