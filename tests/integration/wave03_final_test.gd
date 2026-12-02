@@ -58,8 +58,10 @@ func _run() -> void:
 		if await _identity_ui():
 			if args.has("seed"):
 				await _seed()
+				_check(service.get_status().phase == "orientation" and service.get_status().deferred and state.employee.money == 150, "seed reached recoverable employed checkpoint")
 			else:
 				await _alternative()
+				_check(service.get_status().phase == "orientation" and service.get_status().deferred and _empty_rewards(), "alternative reached unpaid decline")
 	elif args.has("resume"):
 		_check(state.load_game(), "independent process loads committed employment")
 		if await _startup_to(BOOT):
@@ -105,7 +107,7 @@ func _arrived(path: String) -> bool:
 		if terminal_scale.is_empty():
 			terminal_scale = _scale()
 		_check(_scale() == terminal_scale, "terminal scale restored")
-	else:
+	elif path != Onboarding.IDENTITY_PATH:
 		_check(_scale() == scale_before, "gameplay scale restored")
 	return ok
 
