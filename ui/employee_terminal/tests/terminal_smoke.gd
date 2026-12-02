@@ -7,6 +7,8 @@ const VN := "res://gameplay/visual_novel/vn_story.tscn"
 const DORM := "res://scenes/dorm/starter_dorm.tscn"
 const WEB := "res://ui/browser/browser.tscn"
 const State = preload("res://core/game_state.gd")
+const Opening = preload("res://systems/onboarding/onboarding_service.gd")
+const STARTUP := "res://scenes/startup/startup.tscn"
 const Services = preload("res://systems/services/employee_services.gd")
 const Housing = preload("res://systems/housing/housing_service.gd")
 const Inventory = preload("res://systems/items/inventory_queries.gd")
@@ -91,6 +93,9 @@ func _run() -> void:
 	var initial_aspect := tree.root.content_scale_aspect
 	var initial_size := tree.root.content_scale_size
 	var initial_factor := tree.root.content_scale_factor
+	if not _integration:
+		await _opening_ui(tree)
+		_check(GameState.reset_local_profile() == OK, "Reset isolated memory profile for unchanged Wave 02 tests")
 	var error := tree.change_scene_to_file(BOOT)
 	_check(error == OK, "Boot scene loads")
 	if error != OK:
@@ -333,6 +338,114 @@ func _employee_life(tree: SceneTree, mode: int, aspect: int, initial_size: Vecto
 	_press(terminal, "Dashboard")
 	print("Stage D employee-life checks completed")
 	return true
+
+
+## Wave 03 UI coverage is executed by the existing isolated terminal memory phase.
+func _opening_arrived(tree: SceneTree, path: String) -> bool:
+	# Startup itself makes a second, deferred transition. Allow scene/audio lifecycle
+	# processing, then inspect the actual current scene (not the first signal).
+	await tree.create_timer(0.20).timeout
+	var ok := tree.current_scene != null and tree.current_scene.scene_file_path == path
+	_check(ok, "Opening UI arrived at " + path)
+	return ok
+
+
+func _opening_enter(tree: SceneTree, destination: String, expected: String) -> bool:
+	_check(tree.change_scene_to_file(destination) == OK, "Opening UI request " + destination)
+	return await _opening_arrived(tree, expected)
+
+
+func _opening_ui(tree: SceneTree) -> void:
+	var state := GameState as State
+	var service := Opening.new(state)
+	var initial := state.get_transaction_snapshot()
+	var initial_events := state.history.size()
+	_check(ProjectSettings.get_setting("application/run/main_scene") == STARTUP, "Startup is configured as main scene")
+	if not await _opening_enter(tree, STARTUP, Opening.IDENTITY_PATH):
+		return
+	_check(state.get_transaction_snapshot() == initial and state.history.size() == initial_events, "Fresh startup routing is read-only")
+	var creation := tree.current_scene
+	var alias := creation.find_child("FictionalName", true, false) as LineEdit
+	var pronouns := creation.find_child("Pronouns", true, false) as OptionButton
+	var preview := creation.find_child("PlayerPreview", true, false) as TextureRect
+	if alias == null or pronouns == null or preview == null:
+		_check(false, "Identity controls exist")
+		return
+	for index in range(3):
+		_named_press(creation, "Preset%d" % (index + 1))
+		var texture := preview.texture as AtlasTexture
+		_check(texture != null and texture.region == Rect2(16, 0, 16, 24) and texture.atlas.resource_path.ends_with("player-0%d.svg" % (index + 1)), "Actual appearance preview %d" % (index + 1))
+		var detached := State.new()
+		var fixture := Opening.new(detached)
+		_check(fixture.save_identity("Preset alias", "", Opening.APPEARANCE_IDS[index]).ok and fixture.get_status().identity.appearance_id == Opening.APPEARANCE_IDS[index], "Preset saves through service")
+		detached.free()
+	_named_press(creation, "SaveIdentity")
+	_check(tree.current_scene == creation and state.get_transaction_snapshot() == initial and _contains(creation, "Enter a fictional name"), "Empty identity rejected without writing or navigation")
+	alias.text = "  Fictional Rain  "
+	pronouns.select(3)
+	# Test the same write-blocked condition used by protected future saves.
+	state._writes_blocked = true
+	_named_press(creation, "SaveIdentity")
+	state._writes_blocked = false
+	_check(tree.current_scene == creation and state.get_transaction_snapshot() == initial and _contains(creation, "Identity not saved"), "Identity save failure stays on form and retains progress")
+	_named_press(creation, "DeferIdentity")
+	if not await _opening_arrived(tree, BOOT):
+		return
+	_check(service.get_status().deferred and service.get_status().phase == "identity", "Deferral persists identity checkpoint")
+	if not await _opening_enter(tree, STARTUP, BOOT):
+		return
+	_named_press(tree.current_scene, "ResumeOnboarding")
+	if not await _opening_arrived(tree, Opening.IDENTITY_PATH):
+		return
+	creation = tree.current_scene
+	alias = creation.find_child("FictionalName", true, false) as LineEdit
+	pronouns = creation.find_child("Pronouns", true, false) as OptionButton
+	alias.text = "  Fictional Rain  "
+	pronouns.select(3)
+	_named_press(creation, "Preset3")
+	_named_press(creation, "SaveIdentity")
+	if not await _opening_arrived(tree, Opening.ROUTE_ZERO_PATH):
+		return
+	_check(service.get_status().phase == "route_zero" and state.employee.name == "Fictional Rain" and service.get_status().identity.appearance_id == "PLAYER-03" and service.get_status().identity.pronoun_id == "they/them", "Identity committed before actual Route Zero")
+	if not await _opening_enter(tree, STARTUP, Opening.ROUTE_ZERO_PATH):
+		return
+	# Stage B exercises real encounter and intake choices. Advance via their
+	# authoritative service APIs here solely to isolate the terminal routing test.
+	_check(service.complete_step("route_zero").ok, "Fixture checkpoint route completed")
+	if not await _opening_enter(tree, STARTUP, Opening.OFFICE_PATH):
+		return
+	_check(service.complete_step("intake").ok, "Fixture intake completed")
+	_check(Services.create(state).company.join_company().ok, "Fixture company joins once")
+	_check(service.complete_step("orientation").ok, "Fixture orientation completed")
+	var completed := state.get_transaction_snapshot()
+	if not await _opening_enter(tree, STARTUP, BOOT):
+		return
+	_check(_contains(tree.current_scene, "Fictional Rain") and _contains(tree.current_scene, "Onboarding complete") and _contains(tree.current_scene, "$150 game dollars"), "Completed dashboard projects identity and balance")
+	_named_press(tree.current_scene, "OpenOffice")
+	if not await _opening_arrived(tree, Opening.OFFICE_PATH):
+		return
+	_check(bool(tree.current_scene.call("request_departure")), "Completed office return accepted")
+	if not await _opening_arrived(tree, BOOT):
+		return
+	_check(state.get_transaction_snapshot() == completed and state.employee.money == 150, "Completed office visit does not reopen or award employment")
+	_check(state.reset_local_profile() == OK, "Isolate legacy UI fixture")
+	state.update_employee({"name": "Legacy alias", "money": 81})
+	var legacy := state.get_transaction_snapshot()
+	if not await _opening_enter(tree, STARTUP, BOOT):
+		return
+	_check(state.get_transaction_snapshot() == legacy and _contains(tree.current_scene, "Legacy alias"), "Progressed legacy bypass read-only")
+	_named_press(tree.current_scene, "OptInOnboarding")
+	if not await _opening_arrived(tree, Opening.IDENTITY_PATH):
+		return
+	_check(state.employee.money == 81 and state.employee.name == "Legacy alias" and service.get_status().phase == "identity", "Voluntary opt-in retains career")
+	_check(state.reset_local_profile() == OK, "Isolate invalid record fixture")
+	var snap := state.get_transaction_snapshot()
+	_check(state.commit_transaction(snap.revision, {"extensions": {"onboarding": {"employee_id": "wrong"}}}, "test_invalid_opening").ok, "Malformed checkpoint fixture")
+	var invalid := state.get_transaction_snapshot()
+	if not await _opening_enter(tree, STARTUP, BOOT):
+		return
+	_check(state.get_transaction_snapshot() == invalid and _disabled(tree.current_scene, "ResumeOnboarding"), "Invalid startup bypass retains malformed state and disables resume")
+	print("Wave 03 startup/character creation UI checks completed")
 
 
 func _walk(controller: Node, direction: Vector2i, steps: int) -> bool:
