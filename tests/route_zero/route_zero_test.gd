@@ -55,15 +55,19 @@ func _dispose(scene: Control) -> void:
 	scene.audio.stop_all()
 	await create_timer(0.12).timeout
 	scene.free()
+	await create_timer(0.15).timeout
 
 func _threshold(scene: Control) -> void:
+	await create_timer(0.08).timeout
 	_check(scene.choose("rz.c.wait"),"wait for bus")
+	await create_timer(0.08).timeout
 	scene.acknowledge()
 	_check(scene.node_id=="rz.threshold" and scene.observed.is_empty() == (not scene.observed.has("timetable")),"threshold does not grant evidence")
 	_check(scene.audio.active_cue("ambient")=="" and scene.audio.active_cue("sfx")=="bus_anomaly","threshold cuts normal bed")
 	scene.acknowledge()
 
 func _contact(scene: Control, choice: String) -> void:
+	await create_timer(0.08).timeout
 	_check(scene.choose("rz.c.back"),"voluntary step back")
 	scene.acknowledge()
 	var detail_count:=0
@@ -77,6 +81,7 @@ func _contact(scene: Control, choice: String) -> void:
 	scene.acknowledge()
 	scene.acknowledge()
 	scene.acknowledge()
+	await create_timer(0.08).timeout
 	_check(scene.choose(choice),"contact choice")
 	scene.acknowledge()
 
@@ -108,7 +113,7 @@ func _run() -> void:
 		if mask&8:
 			_inspect(scene,"timetable")
 			expected.timetable=true
-		_threshold(scene)
+		await _threshold(scene)
 		for index in range(3):
 			if mask&(1<<index):
 				var key: String=["reflection","ticket","seat"][index]
@@ -118,7 +123,7 @@ func _run() -> void:
 		_check(scene.observed==expected,"exact local evidence mask "+str(mask))
 		_check(service.get_status().observations.is_empty(),"no persistent evidence before completion")
 		var choice: String=["rz.c.contact_now","rz.c.contact_later","rz.c.contact_decline"][mask%3]
-		_contact(scene,choice)
+		await _contact(scene,choice)
 		var status:=service.get_status()
 		_check(status.phase=="intake" and status.observations==expected and status.deferred==(mask%3!=0),"exact saved evidence and defer")
 		_check(destination==(Onboarding.OFFICE_PATH if mask%3==0 else Onboarding.TERMINAL_PATH),"handoff path")
@@ -126,6 +131,7 @@ func _run() -> void:
 		await _dispose(scene)
 		state.free()
 	await _failures_and_disk()
+	await create_timer(0.2).timeout
 	print("Route Zero scene tests: 16 observation subsets; %d failures" % failures)
 	quit(0 if failures==0 else 1)
 
@@ -151,13 +157,13 @@ func _failures_and_disk() -> void:
 	await _dispose(scene)
 	_check(real.resume().ok,"resume route")
 	scene=_new_scene(fault)
-	_threshold(scene)
+	await _threshold(scene)
 	_inspect(scene,"reflection")
 	# Actual staging-write failure for encounter completion.
 	var tmp:=ProjectSettings.globalize_path(PATH+".tmp")
 	_check(DirAccess.make_dir_absolute(tmp)==OK,"inject save failure")
 	before=state.get_transaction_snapshot()
-	_contact(scene,"rz.c.contact_later")
+	await _contact(scene,"rz.c.contact_later")
 	_check(state.get_transaction_snapshot()==before and not scene.checkpoint_saved and scene.observed.has("reflection") and destination=="","checkpoint failure rollback")
 	_check(DirAccess.remove_absolute(tmp)==OK,"remove fault")
 	fault.fail_defer=true

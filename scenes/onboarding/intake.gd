@@ -28,6 +28,7 @@ var _actions: VBoxContainer
 var _scroll: ScrollContainer
 var _leave: Button
 var _busy := false
+var _focus_serial := 0
 
 
 func _ready() -> void:
@@ -147,6 +148,7 @@ func _mute(muted: bool) -> void:
 
 
 func _render() -> void:
+	_focus_serial += 1
 	for child in _actions.get_children():
 		_actions.remove_child(child)
 		child.queue_free()
@@ -177,9 +179,13 @@ func _render() -> void:
 	else:
 		_add_action("Retry saving intake" if flow.node_id == "as.done" and not flow.last_error.is_empty() else "Continue", _on_advance)
 	if _actions.get_child_count() > 0:
-		_actions.get_child(0).call_deferred("grab_focus")
+		call_deferred("_focus_current", _focus_serial)
 	_scroll.set_deferred("scroll_vertical", 0)
 
+
+func _focus_current(serial: int) -> void:
+	if is_inside_tree() and serial == _focus_serial and _actions.get_child_count() > 0:
+		_actions.get_child(0).grab_focus()
 
 func _add_action(label: String, callback: Callable) -> void:
 	var button := _button(label)

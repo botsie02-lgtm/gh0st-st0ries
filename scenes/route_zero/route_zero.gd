@@ -150,6 +150,7 @@ func _label(parent: Node, message: String, font_size: int) -> Label:
 	return label
 
 func _clear_buttons() -> void:
+	_focus_serial += 1
 	for child in _buttons.get_children():
 		_buttons.remove_child(child)
 		child.queue_free()
@@ -227,7 +228,11 @@ func _show(next: String) -> void:
 	# Buttons retain normal keyboard focus; movement uses physical keys only
 	# when in a free exploration menu. Tab navigates choices.
 	if next not in ["rz.street.menu","rz.threshold.menu"] and _buttons.get_child_count()>0:
-		_buttons.get_child(0).call_deferred("grab_focus")
+		call_deferred("_focus_current", _focus_serial)
+
+func _focus_current(serial: int) -> void:
+	if is_inside_tree() and serial == _focus_serial and _buttons.get_child_count() > 0:
+		_buttons.get_child(0).grab_focus()
 
 func available_choices() -> Array:
 	var result: Array=[]

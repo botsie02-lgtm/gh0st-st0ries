@@ -99,11 +99,11 @@ fresh opening-contract
 run opening-contract --script res://tests/integration/opening_contract_test.gd -- --test-memory
 python3 tests/narrative/validate_opening.py
 fresh route-zero
-run route-zero --script res://tests/route_zero/route_zero_test.gd -- --test-memory
+run route-zero --verbose --script res://tests/route_zero/route_zero_test.gd -- --test-memory
 fresh office
 run office --verbose --script res://tests/office/office_test.gd -- --test-memory
 fresh intake
-run intake --script res://tests/intake/intake_test.gd -- --test-memory
+run intake --verbose --script res://tests/intake/intake_test.gd -- --test-memory
 fresh wave03-stage-b
 run wave03-stage-b-seed --script res://tests/integration/wave03_stage_b_test.gd -- --test-memory seed
 run wave03-stage-b-resume --script res://tests/integration/wave03_stage_b_test.gd -- --test-memory resume

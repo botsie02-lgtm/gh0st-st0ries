@@ -111,12 +111,15 @@ func _route_start() -> Node:
 	return scene
 
 func _threshold(scene: Node) -> void:
+	await create_timer(0.08).timeout
 	_check(scene.choose("rz.c.wait") and scene.art.stage == "ordinary", "ordinary presentation")
+	await create_timer(0.08).timeout
 	scene.acknowledge()
 	_check(scene.art.stage == "threshold" and scene.audio.active_cue("sfx") == "bus_anomaly" and scene.audio.active_cue("ambient").is_empty() and not scene._caption.text.is_empty(), "anomaly presentation and caption while muted")
 	scene.acknowledge()
 
 func _contact(scene: Node, choice: String) -> void:
+	await create_timer(0.08).timeout
 	_check(scene.choose("rz.c.back"), "step back from bus")
 	scene.acknowledge()
 	scene.choose("rz.c.say_unsure")
@@ -124,6 +127,7 @@ func _contact(scene: Node, choice: String) -> void:
 	scene.acknowledge()
 	scene.acknowledge()
 	scene.acknowledge()
+	await create_timer(0.08).timeout
 	_check(scene.choose(choice), "voluntary contact choice")
 	scene.acknowledge()
 
@@ -194,12 +198,12 @@ func _seed() -> void:
 	scene.choose("rz.c.timetable")
 	_check(scene.observed.is_empty() and not scene.exploration.is_physics_processing(), "inspection not yet evidence; movement locked")
 	scene.acknowledge()
-	_threshold(scene)
+	await _threshold(scene)
 	_check(scene.observed == {"timetable":true}, "asset/audio visibility does not award evidence")
 	scene.choose("rz.c.reflection")
 	_check(scene.observed == {"timetable":true}, "reflection requires acknowledgement")
 	scene.acknowledge()
-	_contact(scene, "rz.c.contact_now")
+	await _contact(scene, "rz.c.contact_now")
 	if not await _arrived(OFFICE):
 		return
 	_check(service.get_status().observations == {"reflection":true,"timetable":true} and _empty_rewards(), "exact route checkpoint")
@@ -322,10 +326,10 @@ func _alternative() -> void:
 	scene = await _route_start()
 	if scene == null:
 		return
-	_threshold(scene)
+	await _threshold(scene)
 	before = state.get_transaction_snapshot()
 	_fault(true)
-	_contact(scene,"rz.c.contact_later")
+	await _contact(scene,"rz.c.contact_later")
 	_check(state.get_transaction_snapshot() == before and not scene.checkpoint_saved and current_scene == scene, "failed route checkpoint stays")
 	_fault(false)
 	# The real commit emits synchronously after persistence. Obstruct ONLY the following defer.
