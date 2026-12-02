@@ -11,6 +11,10 @@ const Services = preload("res://systems/services/employee_services.gd")
 const Housing = preload("res://systems/housing/housing_service.gd")
 const Inventory = preload("res://systems/items/inventory_queries.gd")
 const RADIO := "ITEM-YESTERDAY-RADIO"
+const FLASH := "ITEM-FLASHLIGHT"
+const COIN := "ITEM-ODD-COIN"
+const PROFILE := "user://integration_wave01_profile.json"
+const MANIFEST := "user://wave02_acceptance_manifest.json"
 const MISSING := "res://ui/employee_terminal/tests/nonexistent_destination.tscn"
 
 var _failures := 0
@@ -96,6 +100,15 @@ func _run() -> void:
 	await tree.process_frame
 	var terminal := tree.current_scene
 	_terminal_mode = tree.root.content_scale_mode
+	if args.has("--wave02-final"):
+		if not _integration:
+			_check(false, "Wave 02 requires isolated disk integration switch")
+		elif args.has("seed"):
+			await _final_seed(tree, initial_mode, initial_aspect, initial_size, initial_factor)
+		else:
+			await _final_check(tree, initial_mode, initial_aspect, initial_size, initial_factor)
+		_finish()
+		return
 	if _integration and args.has("check"):
 		_verify_progression(1)
 		_press(terminal, "Inventory")
@@ -437,3 +450,243 @@ func _verify_progression(expected_runs: int) -> void:
 		_check(deployed == expected_runs and completed == expected_runs, "Deployment and outcome history: " + story_id)
 		_check(discoveries == 1, "One discovery event: " + story_id)
 	_check(GameState.last_save_error == OK, "Progression autosave succeeded")
+
+
+## Worker 06: separate disk-backed full employee-life acceptance, no fabricated Story evidence.
+func _travel(tree: SceneTree, button_id: String, destination: String) -> bool:
+	var old := tree.current_scene
+	if not _named_press(old, button_id) or tree.current_scene == old:
+		_check(false, "Transition accepted: " + destination)
+		return false
+	await tree.scene_changed
+	await tree.process_frame
+	var ok := tree.current_scene.scene_file_path == destination
+	_check(ok, "Reached " + destination)
+	return ok
+
+func _return_web(tree: SceneTree) -> bool:
+	var web := tree.current_scene
+	if not _press(web, "Terminal") or tree.current_scene == web:
+		_check(false, "Browser return accepted")
+		return false
+	await tree.scene_changed
+	await tree.process_frame
+	var ok := tree.current_scene.scene_file_path == BOOT and tree.root.content_scale_mode == _terminal_mode
+	_check(ok, "Browser returns to terminal with restored scale")
+	return ok
+
+func _buy(web: Node, item_id: String) -> void:
+	web.call("_begin", item_id)
+	_press(web, "Confirm / retry")
+
+func _events(kind: String) -> int:
+	var count := 0
+	for event in GameState.history:
+		if event.type == kind:
+			count += 1
+	return count
+
+func _identity() -> Dictionary:
+	var ids := {}
+	for item in GameState.inventory:
+		ids[item.id] = item.instance_id
+	return ids
+
+func _verify_life(expected_runs: int) -> void:
+	var state := GameState as State
+	var services := Services.create(state)
+	var housing := Housing.new(state)
+	var employment: Dictionary = services.company.get_employment()
+	_check(employment.get("rank") == "TRAINEE" and services.company.has_accommodation_entitlement() and services.company.can_access_company_shop(), "Trainee rank and scoped entitlements")
+	_check(state.employee.money == 60 and state.inventory.size() == 5 and _identity().size() == 5, "Final balance 60 and five distinct definition IDs")
+	var receipts: Dictionary = state.extensions.get("economy", {}).get("purchase_receipts", {})
+	_check(receipts.size() == 3 and _events("item_purchased") == 3 and _events("company_joined") == 1, "Exactly three purchase receipts and one employment event")
+	var ids := {}
+	for item in state.inventory:
+		ids[item.instance_id] = true
+		var ownership := Inventory.ownership(state, item.instance_id)
+		_check(ownership.get("owner_id") == state.employee.id and not item.instance_id.is_empty(), "Owned stable instance: " + item.id)
+		if item.id in [FLASH, RADIO, COIN]:
+			var provenance: Dictionary = ownership.get("provenance", {})
+			var receipt: Dictionary = receipts.get(provenance.get("request_id", ""), {})
+			var price: int = 25 if item.id == FLASH else (45 if item.id == RADIO else 20)
+			_check(provenance.get("kind") == "purchase" and provenance.get("price") == price and receipt.get("instance_id") == item.instance_id and receipt.get("item_id") == item.id and receipt.get("price") == price, "Purchase provenance and receipt: " + item.id)
+		else:
+			_check(ownership.get("provenance", {}).get("kind") == "legacy_or_story" and item.metadata.get("story_id") == ("GS-TEST-001" if item.id == "ITEM-TEST-KEY" else "GS-TEST-002"), "Actual Story provenance: " + item.id)
+	_check(ids.size() == 5, "No duplicate instance IDs")
+	var placed := housing.list_placements()
+	_check(placed.size() == 1 and placed[0].instance_id == _identity().get(RADIO) and placed[0].cell == Vector2i(4, 3), "Radio placement is same purchased owned instance")
+	_check(state.extensions.get("residence", {}).get("radio_clue") == "afterhours.invalid" and state.extensions.get("browser", {}).get("discovered_sites", {}).get("SITE-UNLISTED-COUNTER") == true, "Radio clue and browser discovery persist")
+	_check(_events("residence_radio_clue_discovered") == 1 and _events("website_discovered") == 1 and _events("residence_item_place") == 1, "No duplicate residence or website discovery events")
+	_verify_progression(expected_runs)
+
+func _final_seed(tree: SceneTree, mode: int, aspect: int, size: Vector2i, factor: float) -> void:
+	print("Wave 02 full acceptance seed")
+	var state := GameState as State
+	var services := Services.create(state)
+	var terminal := tree.current_scene
+	_check(state.employee.money == 0 and state.inventory.is_empty() and services.company.get_employment().is_empty() and state.discoveries.is_empty(), "Fresh isolated profile: no funds, employment or evidence")
+	_check(_contains(terminal, "No active employment") and _contains(terminal, "$0 game dollars") and _disabled(terminal, "OpenDorm"), "Terminal shows unemployed, zero balance and dorm disabled")
+	var before := state.get_transaction_snapshot()
+	if not await _travel(tree, "OpenInternet", WEB):
+		return
+	var web := tree.current_scene
+	_check(_contains(web, "Local Network / Directory"), "Public internet directory")
+	web.call("_navigate", "company.invalid/shop")
+	_check(_contains(web, "Access denied") and _button(web, "Purchase") == null and state.get_transaction_snapshot() == before, "Company shop denied with no stock or mutation")
+	web.call("_navigate", "https://afterhours.invalid")
+	_check(_contains(web, "Page not found"), "External address rejected in actual browser")
+	if not await _return_web(tree):
+		return
+	terminal = tree.current_scene
+	if not _named_press(terminal, "ReviewEmployment"):
+		return
+	var ui := terminal.get_node("EmployeeTerminal")
+	# Exercise failure at real UI boundary without changing eligibility or injecting funds.
+	var stage := ProjectSettings.globalize_path(PROFILE + ".tmp")
+	_check(DirAccess.make_dir_absolute(stage) == OK, "Block employment staging")
+	var history := state.history.duplicate(true)
+	_named_press(terminal, "AcceptEmployment")
+	_check(_contains(terminal, "Employment not saved") and state.get_transaction_snapshot() == before and state.history == history and not FileAccess.file_exists(PROFILE), "Failed UI employment transaction leaves state and disk unchanged")
+	_check(DirAccess.remove_absolute(stage) == OK, "Unblock employment staging")
+	if not _named_press(terminal, "AcceptEmployment"):
+		return
+	_check(state.employee.money == 150 and services.company.get_employment().get("rank") == "TRAINEE" and services.company.has_accommodation_entitlement(), "Accept employment: trainee, 150, dorm entitlement")
+	before = state.get_transaction_snapshot()
+	ui.call("_accept_employment")
+	_check(state.get_transaction_snapshot() == before and _events("company_joined") == 1 and _disabled(terminal, "AcceptEmployment"), "Repeat acceptance no stipend")
+	_press(terminal, "Dashboard")
+	if not await _travel(tree, "OpenInternet", WEB):
+		return
+	web = tree.current_scene
+	web.call("_navigate", "company.invalid/shop")
+	_buy(web, FLASH)
+	_buy(web, RADIO)
+	_check(state.employee.money == 80 and state.inventory.size() == 2 and _contains(web, "$80 game dollars"), "Actual browser purchases flashlight 25 and radio 45, balance 80")
+	if not await _return_web(tree):
+		return
+	terminal = tree.current_scene
+	_check(_contains(terminal, "$80 game dollars"), "Terminal reflects 80")
+	if not await _travel(tree, "OpenDorm", DORM):
+		return
+	var dorm := tree.current_scene
+	_check_scale(tree, mode, aspect, size, factor)
+	var owned := Inventory.list_owned(state, RADIO)
+	if owned.size() != 1:
+		_check(false, "Exactly one radio available for placement")
+		return
+	var id: String = owned[0].instance_id
+	var picker := dorm.get("_items") as OptionButton
+	for i in range(picker.item_count):
+		if picker.get_item_metadata(i) == id:
+			picker.select(i)
+	_check(picker.get_item_metadata(picker.selected) == id, "Select actual radio instance in dorm")
+	var exploration: Node = dorm.get("exploration")
+	if not (_walk(exploration, Vector2i.UP, 1) and _walk(exploration, Vector2i.LEFT, 1) and _walk(exploration, Vector2i.UP, 1)):
+		return
+	_press(dorm, "Place ahead")
+	var housing := Housing.new(state)
+	var placements := housing.list_placements()
+	_check(placements.size() == 1 and placements[0].instance_id == id and placements[0].cell == Vector2i(4,3), "Place selected radio via dorm control")
+	if not (_walk(exploration, Vector2i.LEFT, 1) and _walk(exploration, Vector2i.UP, 1)):
+		return
+	_check(not exploration.try_step(Vector2i.RIGHT) and exploration.interact_nearby(), "Approach and inspect actual radio through exploration")
+	var address: String = state.extensions.get("residence", {}).get("radio_clue", "")
+	_check(address == "afterhours.invalid" and _contains(dorm, address), "Radio interaction displays fictional address")
+	dorm.call("_return_to_terminal")
+	if tree.current_scene == dorm:
+		_check(false, "Dorm return accepted")
+		return
+	await tree.scene_changed
+	await tree.process_frame
+	_check(tree.current_scene.scene_file_path == BOOT and tree.root.content_scale_mode == _terminal_mode, "Dorm returns to terminal with scale restored")
+	if not await _travel(tree, "OpenInternet", WEB):
+		return
+	web = tree.current_scene
+	web.call("_navigate", address)
+	_check(_contains(web, "Access denied") and _button(web, "Purchase") == null and not state.extensions.has("browser"), "Radio clue alone denied hidden vendor")
+	if not await _return_web(tree):
+		return
+	terminal = tree.current_scene
+	_press(terminal, "Assignments")
+	if not await _travel(tree, "DeployTopDown", TOP_DOWN):
+		return
+	_check_scale(tree, mode, aspect, size, factor)
+	var story := tree.current_scene
+	if not _explore(story, true) or not _press(story, "RETURN / ABORT"):
+		return
+	await tree.scene_changed
+	await tree.process_frame
+	_check(tree.current_scene.scene_file_path == BOOT and tree.root.content_scale_mode == _terminal_mode, "Real key Story returns")
+	_check(state.has_item("ITEM-TEST-KEY") and not state.has_rule("GS-TEST-002", "RULE-02"), "Key earned by gameplay before VN evidence")
+	await _play_vn(tree, mode, aspect, size, factor)
+	_check(state.has_rule("GS-TEST-002", "RULE-02") and state.has_item("ITEM-TEST-CALL-REGISTER"), "Real cabinet ending produces verified rule and register")
+	_press(tree.current_scene, "Dashboard")
+	if not await _travel(tree, "OpenInternet", WEB):
+		return
+	web = tree.current_scene
+	web.call("_navigate", address)
+	_check(_contains(web, "THE UNLISTED COUNTER") and _contains(web, "Odd Coin"), "Hidden vendor authorized by actual Stories")
+	_buy(web, COIN)
+	_check(state.employee.money == 60 and _contains(web, "$60 game dollars"), "Buy Odd Coin, balance 60")
+	if not await _return_web(tree):
+		return
+	_verify_life(1)
+	terminal = tree.current_scene
+	_check(_contains(terminal, "$60 game dollars"), "Final terminal balance")
+	_press(terminal, "Inventory")
+	_check(_contains(terminal, id) and _contains(terminal, "Placed in dorm (4, 3) / still owned"), "Terminal displays owned placed radio")
+	_named_press(terminal, "Inspect_" + id.sha256_text())
+	_check(_contains(terminal, "PROVENANCE") and _contains(terminal, "purchase"), "Terminal shows purchase provenance")
+	_press(terminal, "Archive")
+	_check(_contains(terminal, "RULE-01") and _contains(terminal, "RULE-02"), "Terminal archive shows both actual rules")
+	_press(terminal, "Personnel")
+	_check(_contains(terminal, "Company Joined") and _contains(terminal, "Item Purchased") and _contains(terminal, "Website Discovered"), "Career events projected")
+	var file := FileAccess.open(MANIFEST, FileAccess.WRITE)
+	_check(file != null, "Write isolated restart manifest")
+	if file != null:
+		file.store_string(JSON.stringify(_identity()))
+		file.close()
+
+func _final_check(tree: SceneTree, mode: int, aspect: int, size: Vector2i, factor: float) -> void:
+	print("Wave 02 full acceptance restart/replay")
+	var state := GameState as State
+	_verify_life(1)
+	var identity: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST))
+	_check(identity is Dictionary and identity == _identity(), "Every item instance ID matches seed manifest")
+	var before := state.get_transaction_snapshot()
+	var history := state.history.duplicate(true)
+	var bytes := FileAccess.get_file_as_string(PROFILE)
+	var terminal := tree.current_scene
+	_check(_contains(terminal, "$60 game dollars") and _contains(terminal, "Trainee"), "Restarted terminal shows career and funds")
+	_named_press(terminal, "ReviewEmployment")
+	terminal.get_node("EmployeeTerminal").call("_accept_employment")
+	_check(_disabled(terminal, "AcceptEmployment"), "Restarted employment replay disabled")
+	_press(terminal, "Dashboard")
+	if not await _travel(tree, "OpenInternet", WEB):
+		return
+	var web := tree.current_scene
+	var browser: Node = web
+	var receipts: Dictionary = before.extensions.get("economy", {}).get("purchase_receipts", {})
+	for request in receipts:
+		var receipt: Dictionary = receipts[request]
+		web.call("_navigate", "company.invalid/shop" if receipt.vendor == "company" else receipt.vendor)
+		var result: Dictionary = browser.get("controller").purchase(receipt.item_id, request)
+		_check(result.get("replayed", false) and result.get("instance_id") == receipt.instance_id, "Replay original browser receipt: " + receipt.item_id)
+	_check(state.get_transaction_snapshot() == before and state.history == history and FileAccess.get_file_as_string(PROFILE) == bytes, "Join and purchase replays leave state, history and disk unchanged")
+	if not await _return_web(tree):
+		return
+	if not await _travel(tree, "OpenDorm", DORM):
+		return
+	var dorm := tree.current_scene
+	var exploration: Node = dorm.get("exploration")
+	if not (_walk(exploration, Vector2i.UP, 1) and _walk(exploration, Vector2i.LEFT, 1) and _walk(exploration, Vector2i.UP, 1)):
+		return
+	_check(not exploration.try_step(Vector2i.UP) and exploration.interact_nearby() and _contains(dorm, "afterhours.invalid"), "Restarted placed radio remains interactive")
+	_check(state.get_transaction_snapshot() == before and state.history == history and FileAccess.get_file_as_string(PROFILE) == bytes, "Radio rediscovery does not write")
+	dorm.call("_return_to_terminal")
+	await tree.scene_changed
+	await tree.process_frame
+	await _replay(tree, mode, aspect, size, factor)
+	_verify_life(2)
+	_check(identity == _identity() and state.employee.money == 60 and state.extensions == before.extensions, "Story replay preserves all IDs, funds and service namespaces")

@@ -83,6 +83,9 @@ run terminal res://ui/employee_terminal/tests/terminal_smoke.tscn -- --test-memo
 fresh cross-story
 run integrated-seed res://ui/employee_terminal/tests/terminal_smoke.tscn -- --integration-test seed
 run integrated-check-and-replay res://ui/employee_terminal/tests/terminal_smoke.tscn -- --integration-test check
+fresh wave02-final
+run wave02-final-seed res://ui/employee_terminal/tests/terminal_smoke.tscn -- --integration-test seed --wave02-final
+run wave02-final-check res://ui/employee_terminal/tests/terminal_smoke.tscn -- --integration-test check --wave02-final
 # No test should ever create the production filename even in disposable directories.
 if find "$scratch" -name 'employee_profile.json*' -print | grep -q .; then
   echo "Production profile was touched by tests."
