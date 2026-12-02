@@ -2,9 +2,13 @@
 
 A persistent pixel-art supernatural career game where ordinary people who can perceive hidden Ghost Stories are recruited into a worldwide industry built around researching, surviving, containing, exploiting, destroying, and sometimes living alongside them.
 
-> **Project status:** pre-production / integrated Wave 02 employee-life prototype. Automated acceptance passed; manual/device/export QA and release approval remain outstanding.
+> **Project status:** pre-production / Wave 03 Stage C implementation integrated. Worker 04 baseline headless CI passed; the continuous Wave 03 acceptance gate is NOT qualified. Manual/device/export QA and release approval remain outstanding.
 
-## Current playable prototype (Wave 02)
+## Wave 03 opening (engineering playtest only)
+
+On `integration/wave-03`, the configured main scene routes fresh profiles to character creation, Route Zero, office, intake and voluntary employment/orientation, then the existing terminal. Deferred and progressed profiles route according to saved checkpoint. Use a disposable profile; see [Wave 03 final report](docs/WAVE_03_FINAL_REPORT.md) and [manual qualification](docs/WAVE_03_MANUAL_QUALIFICATION.md). The continuous acceptance candidate is under PR #23; this is not a release or exported build claim.
+
+## Existing playable prototype (Wave 02)
 
 On `integration/wave-02`, open the project in Godot 4.7.x and run the main scene. Use a disposable profile for testing. The employee terminal connects employment, personal inventory, housing, offline fictional websites and two existing Story formats through shared persistent state.
 
