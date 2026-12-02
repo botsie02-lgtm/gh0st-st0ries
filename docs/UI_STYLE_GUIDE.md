@@ -52,3 +52,7 @@ No engine runtime or screenshots were available in the authoring environment; ru
 ## Wave 01 integration update
 
 The historical worker-specific instructions above describe their original branches. On `integration/wave-01`, both gameplay modules use StoryRunner for shared progression, GS-TEST-002 is installed with its canonical prototype ID, and tests use isolated state. Follow [TESTING_GUIDE.md](TESTING_GUIDE.md) for current commands and [INTEGRATION_REPORT.md](INTEGRATION_REPORT.md) for verification status.
+
+## Wave 02 Stage D terminal
+
+Employment is a seventh workspace, with service-authored offer terms and an explicit acceptance action. Dashboard provides quick links to assignments, dorm and public local internet; denied/uninstalled destinations show an explanation. Balance uses committed integer game dollars. Inventory retains all owned instances including placed furniture and uncatalogued Story rewards. Inspect by stable instance ID rather than list index. Portrait retains two/three-column navigation; short landscape and desktop use a vertically scrolling sidebar. See [EMPLOYEE_LIFE_TERMINAL.md](EMPLOYEE_LIFE_TERMINAL.md) for current verification commands and limitations.

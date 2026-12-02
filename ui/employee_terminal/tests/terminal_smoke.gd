@@ -4,6 +4,14 @@ extends Node
 const BOOT := "res://scenes/boot/boot.tscn"
 const TOP_DOWN := "res://gameplay/top_down/test_story.tscn"
 const VN := "res://gameplay/visual_novel/vn_story.tscn"
+const DORM := "res://scenes/dorm/starter_dorm.tscn"
+const WEB := "res://ui/browser/browser.tscn"
+const State = preload("res://core/game_state.gd")
+const Services = preload("res://systems/services/employee_services.gd")
+const Housing = preload("res://systems/housing/housing_service.gd")
+const Inventory = preload("res://systems/items/inventory_queries.gd")
+const RADIO := "ITEM-YESTERDAY-RADIO"
+const MISSING := "res://ui/employee_terminal/tests/nonexistent_destination.tscn"
 
 var _failures := 0
 var _integration := false
@@ -62,7 +70,7 @@ func _run() -> void:
 	var tree := get_tree()
 	# The runner survives scene transitions; the current test scene does not.
 	reparent(tree.root)
-	var watchdog := tree.create_timer(45.0)
+	var watchdog := tree.create_timer(90.0)
 	watchdog.timeout.connect(func() -> void:
 		_check(false, "Smoke test timed out")
 		_finish()
@@ -98,6 +106,12 @@ func _run() -> void:
 		_verify_progression(2)
 		_finish()
 		return
+	if not _integration:
+		var life_ok: bool = await _employee_life(tree, initial_mode, initial_aspect, initial_size, initial_factor)
+		if not life_ok:
+			_finish()
+			return
+		terminal = tree.current_scene
 	_check(_contains(terminal, str(GameState.employee.name)), "Dashboard reflects employee name")
 	_check(_contains(terminal, str(GameState.employee.id)), "Dashboard reflects employee ID")
 	_press(terminal, "Messages")
@@ -173,6 +187,140 @@ func _run() -> void:
 		await _play_vn(tree, initial_mode, initial_aspect, initial_size, initial_factor)
 		_verify_progression(1)
 	_finish()
+
+## Stage D runs in the existing isolated memory phase; disk seed/replay stays intact.
+func _named(node: Node, id: String) -> Button:
+	return node.find_child(id, true, false) as Button
+
+
+func _named_press(node: Node, id: String) -> bool:
+	var button := _named(node, id)
+	var enabled := is_instance_valid(button) and not button.disabled
+	_check(enabled, "Action available: " + id)
+	if enabled:
+		button.pressed.emit()
+	return enabled
+
+
+func _disabled(node: Node, id: String) -> bool:
+	var button := _named(node, id)
+	return is_instance_valid(button) and button.disabled
+
+
+func _employee_life(tree: SceneTree, mode: int, aspect: int, initial_size: Vector2i, factor: float) -> bool:
+	print("Stage D employee-life terminal regression")
+	var state := GameState as State
+	var services := Services.create(state)
+	var housing := Housing.new(state)
+	var terminal := tree.current_scene
+	var ui: Node = terminal.get_node("EmployeeTerminal")
+	_check(services.company.get_employment().is_empty() and state.employee.money == 0 and state.inventory.is_empty(), "Fresh unemployed employee fixture")
+	_check(_contains(terminal, "No active employment") and _contains(terminal, "$0 game dollars"), "Dashboard shows unemployed status and zero balance")
+	_check(_disabled(terminal, "OpenDorm") and _contains(terminal, "no active dorm entitlement"), "Unemployed dorm disabled with explanation")
+	var before := state.get_transaction_snapshot()
+	ui.call("_open_dorm")
+	_check(tree.current_scene == terminal and state.get_transaction_snapshot() == before, "Denied dorm keeps terminal and state")
+	_check(not bool(ui.call("_open_scene", MISSING)) and tree.current_scene == terminal, "Missing destination fails without leaving terminal")
+	_check(_contains(terminal, "module not installed"), "Missing scene feedback displayed")
+	if not _named_press(terminal, "OpenInternet") or tree.current_scene == terminal:
+		_check(false, "Unemployed browser transition accepted")
+		return false
+	await tree.scene_changed
+	var web := tree.current_scene
+	_check(web.scene_file_path == WEB and _contains(web, "Local Network / Directory"), "Public browser opens before employment")
+	_check(state.get_transaction_snapshot() == before, "Directory entry does not mutate state")
+	if not _press(web, "Terminal") or tree.current_scene == web:
+		_check(false, "Public browser return accepted")
+		return false
+	await tree.scene_changed
+	terminal = tree.current_scene
+	_check(terminal.scene_file_path == BOOT and tree.root.content_scale_mode == _terminal_mode, "Browser returns to responsive terminal")
+	ui = terminal.get_node("EmployeeTerminal")
+	if not _named_press(terminal, "ReviewEmployment"):
+		return false
+	_check(_contains(terminal, "Local Contractor") and _contains(terminal, "Trainee") and _contains(terminal, "$150 game dollars") and _contains(terminal, "Starter dorm entitlement"), "Recruitment shows authored offer")
+	# Change eligibility after the offer was rendered. Live service checks must win.
+	state.update_employee({"money": State.MAX_SAFE_INT})
+	var failed_before := state.get_transaction_snapshot()
+	var failed_history := state.history.size()
+	ui.call("_accept_employment")
+	_check(state.get_transaction_snapshot() == failed_before and state.history.size() == failed_history, "Rejected employment leaves committed state unchanged")
+	_check(_contains(terminal, "balance limit"), "Rejected employment explains failure")
+	state.update_employee({"money": 0})
+	await tree.process_frame
+	await tree.process_frame
+	await tree.process_frame
+	if not _named_press(terminal, "AcceptEmployment"):
+		return false
+	_check(services.company.is_employed_by() and state.employee.money == 150, "Employment commits one stipend")
+	_check(_contains(terminal, "Stipend credited: $150") and _contains(terminal, "$150 game dollars"), "Employment success and balance shown")
+	var joined := state.get_transaction_snapshot()
+	var joined_events := state.history.size()
+	ui.call("_accept_employment")
+	_check(state.get_transaction_snapshot() == joined and state.history.size() == joined_events, "Repeated acceptance is idempotent")
+	_check(_disabled(terminal, "AcceptEmployment") and _contains(terminal, "Balance unchanged"), "Existing employment disables further acceptance")
+	_press(terminal, "Dashboard")
+	_check(_contains(terminal, "Employed") and _contains(terminal, "Trainee") and _contains(terminal, "$150 game dollars") and _contains(terminal, "Company Joined"), "Dashboard shows committed employment and activity")
+	var missing_status: Dictionary = ui.call("_accommodation_status", MISSING)
+	_check(not missing_status.ok and str(missing_status.text).contains("not installed"), "Entitled dorm with missing scene is unavailable")
+	state.update_employee({"status": "INACTIVE"})
+	ui.call("_open_dorm")
+	_check(tree.current_scene == terminal and _contains(terminal, "no active dorm entitlement"), "Stale dorm action cannot bypass revoked entitlement")
+	state.update_employee({"status": "ACTIVE"})
+	await tree.process_frame
+	await tree.process_frame
+	await tree.process_frame
+	if not _named_press(terminal, "OpenInternet") or tree.current_scene == terminal:
+		_check(false, "Employed browser transition accepted")
+		return false
+	await tree.scene_changed
+	web = tree.current_scene
+	_check(web.scene_file_path == WEB, "Employed browser opens")
+	web.call("_navigate", "company.invalid/shop")
+	web.call("_begin", RADIO)
+	web.call("_submit")
+	_check(state.employee.money == 105 and state.has_item(RADIO), "Browser service purchase commits radio and balance")
+	if not _press(web, "Terminal") or tree.current_scene == web:
+		_check(false, "Employed browser return accepted")
+		return false
+	await tree.scene_changed
+	terminal = tree.current_scene
+	_check(terminal.scene_file_path == BOOT and _contains(terminal, "$105 game dollars"), "Dashboard reflects purchase on return")
+	if not _named_press(terminal, "OpenDorm") or tree.current_scene == terminal:
+		_check(false, "Entitled dorm transition accepted")
+		return false
+	await tree.scene_changed
+	var dorm := tree.current_scene
+	_check(dorm.scene_file_path == DORM and is_instance_valid(dorm.get("exploration")), "Authorized dorm opens exploration")
+	_check_scale(tree, mode, aspect, initial_size, factor)
+	var owned := Inventory.list_owned(state, RADIO)
+	if owned.size() != 1:
+		_check(false, "One radio instance owned")
+		return false
+	var instance_id: String = owned[0].instance_id
+	_check(housing.place(instance_id, Vector2i(4, 3)).ok, "Housing service places exact owned instance")
+	dorm.call("_return_to_terminal")
+	if tree.current_scene == dorm:
+		_check(false, "Dorm return accepted")
+		return false
+	await tree.scene_changed
+	terminal = tree.current_scene
+	_check(terminal.scene_file_path == BOOT and tree.root.content_scale_mode == _terminal_mode, "Dorm returns to responsive terminal")
+	_press(terminal, "Inventory")
+	_check(_contains(terminal, "Yesterday's Radio") and _contains(terminal, "Anomalous") and _contains(terminal, instance_id), "Inventory shows category and stable instance")
+	_check(_contains(terminal, "Placed in dorm (4, 3) / still owned"), "Placed furniture remains visible and owned")
+	_named_press(terminal, "Inspect_" + instance_id.sha256_text())
+	_check(_contains(terminal, "PROVENANCE") and _contains(terminal, "purchase"), "Ownership provenance visible in detail")
+	_check(housing.remove(instance_id).ok, "Remove placement without removing inventory")
+	await tree.process_frame
+	await tree.process_frame
+	await tree.process_frame
+	_check(_contains(terminal, "Not placed") and _contains(terminal, instance_id) and _contains(terminal, "REGISTERED METADATA"), "Open inventory refresh preserves instance and inspection")
+	_check(Inventory.owns_instance(state, instance_id), "Furniture remains owned after removal")
+	_press(terminal, "Dashboard")
+	print("Stage D employee-life checks completed")
+	return true
+
 
 func _walk(controller: Node, direction: Vector2i, steps: int) -> bool:
 	for i in range(steps):
