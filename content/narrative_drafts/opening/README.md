@@ -1,0 +1,14 @@
+# Wave 03 opening — production handoff
+**Working prototype text, not final canon.** Worker 11, exact base 71caf17aff0430395ed9e773fd49171d5df9e9c1. This package supersedes the Wave 02 Route Zero pitch for opening implementation only; original pitch remains historical. No runtime files. Local Contractor (COMPANY-LOCAL-001) is the display employer. Little Hours Response remains a branding candidate; no branded assets required.
+
+## Authoritative files
+- [OPENING_SCRIPT.json](OPENING_SCRIPT.json): ordered scene groups, final proposed copy, stable editorial nodes and choices, exact branch destinations, checkpoint exit actions, cue references. This is authoring data, not the Worker 03 VN format or a new runtime schema.
+- [ASSET_CUE_MANIFEST.json](ASSET_CUE_MANIFEST.json): art requests and cue/caption equivalents; asset IDs are proposed mapping handles, not claims that assets exist.
+- [Integration and acceptance](../../../docs/lore/OPENING_HANDOFF.md): W01 contract alignment, failure/re-entry and QA.
+
+Read JSON in group order, following next/choice/branch targets rather than treating every node as sequential. Speaker names identify dialogue; narrator/UI copy is player-facing; direction is staging, not spoken text. Display bracketed captions when applicable, not the entire stage direction. Stable editorial IDs must not be renamed merely to change copy; if a node is retired retain a mapping in subsequent content work. Local choices and NPCs may be realised as walkable targets rather than a literal menu, with equivalent keyboard/touch access and same outcomes. Empty choice prompts inherit preceding line.
+
+## Timing / flow
+Street 2–3 min; threshold 2–3; office 1–2; intake and practice 3–4; offer and orientation 2–3. Representative path ~12–14 min (aggregate 10–15), excluding optional repeat/long reading or later return. No time limit; skip exercises individually or all. Initial identity form precedes script. Do not force player to inspect every prop. Default route: street -> threshold -> Nessa contact -> office -> intake -> offer -> orientation -> terminal. No mandatory purchase, case or reward.
+
+W05: street/threshold groups. W07: office group. W03: intake and offer_orientation groups. W04: identity and terminal resume UI per plan. W12 and W13: manifests as scope-limited requests. W06: acceptance matrix. Nessa's note/contact is fictional dialogue, not an inventory object, network message, new saved flag or personal details. Bag, paper and exercise props never enter inventory. Optional office inspection text never grants evidence. For repeat office visits after onboarding, use normal inspectables; Nessa says "Morning. If you need something, check the terminal or ask one of us."; Anik says "Intake is finished. You're welcome to sit for a minute."; office intake button is hidden/replaced by Return to terminal. These variants have editorial IDs of.post.nessa and of.post.anik and of.post.return. No new phase. 
