@@ -21,6 +21,8 @@ var _title := ""
 var _touch_direction := Vector2i.ZERO
 var _last_direction := Vector2i.ZERO
 var _repeat_left := 0.0
+## Opt-in: when an external dialogue control has focus, arrows navigate UI; WASD still moves.
+var reserve_gui_arrows := false
 var _board: Board
 var _room_label: Label
 var _status_label: Label
@@ -65,10 +67,11 @@ func _notification(what: int) -> void:
 func _read_direction() -> Vector2i:
 	if _touch_direction != Vector2i.ZERO:
 		return _touch_direction
-	var left := Input.is_physical_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)
-	var right := Input.is_physical_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)
-	var up := Input.is_physical_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP)
-	var down := Input.is_physical_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN)
+	var use_arrows := not reserve_gui_arrows or get_viewport().gui_get_focus_owner() == null
+	var left := Input.is_physical_key_pressed(KEY_A) or (use_arrows and Input.is_key_pressed(KEY_LEFT))
+	var right := Input.is_physical_key_pressed(KEY_D) or (use_arrows and Input.is_key_pressed(KEY_RIGHT))
+	var up := Input.is_physical_key_pressed(KEY_W) or (use_arrows and Input.is_key_pressed(KEY_UP))
+	var down := Input.is_physical_key_pressed(KEY_S) or (use_arrows and Input.is_key_pressed(KEY_DOWN))
 	var x := int(right) - int(left)
 	var y := int(down) - int(up)
 	# Four directions only; horizontal takes precedence if both axes are held.
@@ -215,3 +218,34 @@ func _direction_button(parent: Node, caption: String, direction: Vector2i) -> vo
 			_touch_direction = Vector2i.ZERO
 			_last_direction = Vector2i.ZERO
 	)
+
+
+## Scene-local passive renderer overlay; keep shared grid and collision authoritative.
+func attach_renderer(renderer: Control) -> bool:
+	if not is_instance_valid(_board) or renderer.get_parent() != null:
+		return false
+	_board.add_child(renderer)
+	renderer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	renderer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return true
+
+func nearby_target() -> Dictionary:
+	return Grid.nearby(_active_targets(room_id), player_cell, facing).duplicate(true)
+
+## Lock player input without freezing the renderer. Existing scenes are unchanged
+## unless they invoke this method. Programmatic grid operations remain available.
+func set_exploration_input_enabled(enabled: bool) -> void:
+	set_physics_process(enabled)
+	set_process_unhandled_key_input(enabled)
+	_touch_direction = Vector2i.ZERO
+	_last_direction = Vector2i.ZERO
+	_repeat_left = 0.0
+	for child in get_children():
+		if child is HBoxContainer:
+			_set_input_buttons(child, enabled)
+
+func _set_input_buttons(parent: Node, enabled: bool) -> void:
+	for child in parent.get_children():
+		if child is Button:
+			child.disabled = not enabled
+		_set_input_buttons(child, enabled)

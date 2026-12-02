@@ -42,7 +42,7 @@ var _focus_serial := 0
 
 func _ready() -> void:
 	if service == null:
-		service = Onboarding.new(GameState)
+		service = Onboarding.new(get_node("/root/GameState"))
 	_build()
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SCRIPT_PATH))
 	if data is Dictionary:
@@ -82,6 +82,7 @@ func _build() -> void:
 	split.offset_top=12
 	split.offset_bottom=-12
 	exploration = Exploration.new()
+	exploration.reserve_gui_arrows=true
 	exploration.configure(Layout.rooms(),"street",Vector2i(2,4),"ROUTE ZERO // EVENING")
 	exploration.custom_minimum_size=Vector2(580,0)
 	exploration.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -94,8 +95,7 @@ func _build() -> void:
 	# with an input-transparent child, retaining all shared input/collision logic.
 	art=Street.new()
 	art.controller=exploration
-	exploration._board.add_child(art)
-	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	exploration.attach_renderer(art)
 	exploration.set_status("Wet pavement • the way home remains open.")
 	exploration.show_feedback("Walk to inspect a nearby object, or use the readable choices.")
 	var side := VBoxContainer.new()
@@ -162,22 +162,7 @@ func _add_button(label: String, callback: Callable) -> void:
 	b.pressed.connect(callback)
 
 func _lock(value: bool) -> void:
-	exploration.set_physics_process(not value)
-	exploration.set_process_unhandled_key_input(not value)
-	# Disable shared touch movement controls during dialogue without disabling
-	# the visual layer. The independent withdrawal button always remains.
-	for child in exploration.get_children():
-		if child is HBoxContainer:
-			_set_buttons_disabled(child,value)
-	if value:
-		exploration._touch_direction=Vector2i.ZERO
-		exploration._last_direction=Vector2i.ZERO
-
-func _set_buttons_disabled(parent: Node, value: bool) -> void:
-	for child in parent.get_children():
-		if child is Button:
-			child.disabled=value
-		_set_buttons_disabled(child,value)
+	exploration.set_exploration_input_enabled(not value)
 
 func _cue(id: String) -> void:
 	var info: Dictionary=Bank.metadata(id)
@@ -335,6 +320,7 @@ func _navigate(path: String) -> void:
 	_clear_buttons()
 	_copy.text="Continuing to destination…"
 	_error.text=""
+	audio.stop_all()
 	var result: int=ERR_FILE_NOT_FOUND
 	if navigation.is_valid():
 		result=int(navigation.call(path))

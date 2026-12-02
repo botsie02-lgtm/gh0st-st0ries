@@ -3,7 +3,6 @@ const State = preload("res://core/game_state.gd")
 const Onboarding = preload("res://systems/onboarding/onboarding_service.gd")
 const Company = preload("res://systems/companies/company_service.gd")
 const Exploration = preload("res://gameplay/top_down/exploration_controller.gd")
-const SharedBoard = preload("res://gameplay/top_down/exploration_board.gd")
 const OfficeBoard = preload("res://scenes/office/office_board.gd")
 const Layout = preload("res://content/office/office_layout.gd")
 const Content = preload("res://content/office/office_content.gd")
@@ -48,24 +47,21 @@ func _ready() -> void:
 	root.offset_top = 12
 	root.offset_bottom = -12
 	exploration = Exploration.new()
+	exploration.reserve_gui_arrows = true
 	exploration.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	exploration.configure(Layout.rooms(), Layout.ROOM, Layout.SPAWN, "LOCAL CONTRACTOR // OFFICE")
 	exploration.target_interacted.connect(_interact)
 	exploration.return_requested.connect(request_departure)
 	root.add_child(exploration)
-	# The shared controller has no renderer injection API. Attach a passive
-	# renderer to its board; it never takes input or changes the shared script.
-	for child in exploration.get_children():
-		if child is SharedBoard:
-			office_board = OfficeBoard.new()
-			office_board.exploration = exploration
-			var identity: Dictionary = onboarding.get_status().identity
-			var preset: String = identity.get("appearance_id", "PLAYER-01")
-			if preset in Onboarding.APPEARANCE_IDS:
-				office_board.appearance = preset
-			child.add_child(office_board)
-			office_board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			break
+	office_board = OfficeBoard.new()
+	office_board.exploration = exploration
+	var identity: Dictionary = onboarding.get_status().identity
+	var preset: String = identity.get("appearance_id", "PLAYER-01")
+	if preset in Onboarding.APPEARANCE_IDS:
+		office_board.appearance = preset
+	if not exploration.attach_renderer(office_board):
+		office_board.free()
+		office_board = null
 	var panel := HBoxContainer.new()
 	panel.add_theme_constant_override("separation", 12)
 	root.add_child(panel)

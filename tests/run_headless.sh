@@ -98,6 +98,18 @@ run audio --verbose --script res://tests/audio/audio_test.gd -- --test-memory
 fresh opening-contract
 run opening-contract --script res://tests/integration/opening_contract_test.gd -- --test-memory
 python3 tests/narrative/validate_opening.py
+fresh route-zero
+run route-zero --script res://tests/route_zero/route_zero_test.gd -- --test-memory
+fresh office
+run office --verbose --script res://tests/office/office_test.gd -- --test-memory
+fresh intake
+run intake --script res://tests/intake/intake_test.gd -- --test-memory
+fresh wave03-stage-b
+run wave03-stage-b-seed --script res://tests/integration/wave03_stage_b_test.gd -- --test-memory seed
+run wave03-stage-b-resume --script res://tests/integration/wave03_stage_b_test.gd -- --test-memory resume
+run wave03-stage-b-check --script res://tests/integration/wave03_stage_b_test.gd -- --test-memory check
+fresh wave03-stage-b-alternative
+run wave03-stage-b-alternative --script res://tests/integration/wave03_stage_b_test.gd -- --test-memory alternative
 # No test should ever create the production filename even in disposable directories.
 if find "$scratch" -name 'employee_profile.json*' -print | grep -q .; then
   echo "Production profile was touched by tests."

@@ -33,7 +33,7 @@ var _busy := false
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_build_ui()
-	flow = Flow.new(GameState)
+	flow = Flow.new(get_node("/root/GameState"))
 	flow.enter()
 	_audio = AUDIO.instantiate()
 	add_child(_audio)
@@ -222,6 +222,7 @@ func _on_leave() -> void:
 
 func _return_to_terminal() -> void:
 	_busy = true
+	_audio.stop_all()
 	var result := get_tree().change_scene_to_file(BOOT)
 	if result != OK:
 		_busy = false

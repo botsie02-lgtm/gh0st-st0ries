@@ -13,4 +13,4 @@ run() {
 }
 run import --editor --import -- --test-memory
 run intake --script res://tests/intake/intake_test.gd -- --test-memory
-if find "$scratch" -name 'gh0st_st0ries_save.json' -print -quit | grep -q .; then exit 1; fi
+if find "$scratch" -name 'employee_profile.json*' -print -quit | grep -q .; then exit 1; fi

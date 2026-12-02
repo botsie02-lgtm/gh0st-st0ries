@@ -110,8 +110,7 @@ func _draw() -> void:
 	if stage=="nessa" or stage=="depart" or stage=="contact":
 		_sprite(Nessa,Vector2i(17,3),1,1)
 	# Shared proximity rules select the same target as the input controller.
-	var grid = preload("res://gameplay/top_down/grid_movement.gd")
-	var nearby: Dictionary = grid.nearby(controller._active_targets(controller.room_id),controller.player_cell,controller.facing)
+	var nearby: Dictionary = controller.nearby_target()
 	if not nearby.is_empty():
 		draw_rect(Rect2(Vector2(nearby.cell)*16+Vector2.ONE,Vector2(14,14)),Color("eee2c7"),false,1.0)
 	var facing: Vector2i = controller.facing

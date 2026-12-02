@@ -4,7 +4,6 @@ extends Control
 const Layout = preload("res://content/office/office_layout.gd")
 const Content = preload("res://content/office/office_content.gd")
 const Exploration = preload("res://gameplay/top_down/exploration_controller.gd")
-const Grid = preload("res://gameplay/top_down/grid_movement.gd")
 const TILE := 16
 var exploration: Exploration
 var appearance := "PLAYER-01"
@@ -63,7 +62,7 @@ func _draw() -> void:
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.get("depth", a.anchor.y)) < float(b.get("depth", b.anchor.y)))
 	for entry in entries:
 		_draw_entry(entry)
-	var nearby := Grid.nearby(Layout.targets(), exploration.player_cell, exploration.facing)
+	var nearby := exploration.nearby_target()
 	if not nearby.is_empty():
 		draw_rect(Rect2(Vector2(nearby.cell) * TILE + Vector2.ONE, Vector2(14, 14)), Color("f4d897"), false, 1.0)
 	draw_set_transform(Vector2.ZERO)
