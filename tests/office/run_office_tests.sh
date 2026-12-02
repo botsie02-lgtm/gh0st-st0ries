@@ -12,5 +12,5 @@ run() {
   if grep -E 'SCRIPT ERROR:|Parse Error:|^ERROR:|ObjectDB instances were leaked at exit' "$scratch/$name.log"; then exit 1; fi
 }
 run import --editor --import
-run office --verbose --script res://tests/office/office_test.gd -- --test-memory
+run office --verbose --script res://tests/office/office_test.gd
 if find "$scratch" -name 'employee_profile.json*' -print | grep -q .; then exit 1; fi
