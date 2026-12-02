@@ -2,23 +2,22 @@
 
 A persistent pixel-art supernatural career game where ordinary people who can perceive hidden Ghost Stories are recruited into a worldwide industry built around researching, surviving, containing, exploiting, destroying, and sometimes living alongside them.
 
-> **Project status:** pre-production / foundation prototype.
+> **Project status:** pre-production / integrated Wave 02 employee-life prototype. Automated acceptance passed; manual/device/export QA and release approval remain outstanding.
 
-## Current prototype goal
+## Current playable prototype (Wave 02)
 
-The first milestone proves one thing: different gameplay scenes can alter the same persistent employee/world state.
+On `integration/wave-02`, open the project in Godot 4.7.x and run the main scene. Use a disposable profile for testing. The employee terminal connects employment, personal inventory, housing, offline fictional websites and two existing Story formats through shared persistent state.
 
-Current flow:
+1. Start unemployed with zero game dollars. Open the public internet directory; staff purchases require employment.
+2. Review and accept Local Contractor employment for trainee status, one-time $150 stipend and dorm entitlement.
+3. Open the internet from the dashboard and buy the flashlight ($25) and Yesterday's Radio ($45).
+4. Return to the terminal, open the dorm, select the owned radio, face an empty tile and place it. Approach and interact with it to hear the fictional forecast and address.
+5. Use Assignments to deploy GS-TEST-001. Move with WASD/arrows or touch controls and interact with E/Enter/Space or Interact. Recover the brass key in Bay 03.
+6. Deploy GS-TEST-002, investigate the line, choose the key-dependent cabinet route, file the report and return.
+7. Revisit the address learned from the radio. Both Story evidence requirements must be met; purchase the Odd Coin ($20). Final balance is $60.
+8. Verify Inventory, Archive, Personnel and dorm placement, close and relaunch. The same employee, item instances, discoveries, balance and placement persist.
 
-1. Boot into the employee terminal and open Assignments.
-2. Deploy GS-TEST-001. Move with WASD/arrows or touch controls; interact with E/Enter/Space or Interact.
-3. Enter Bay 03, recover the key and rule, and return.
-4. Deploy GS-TEST-002 — The Unanswered Call. Investigate the line and use the recovered key.
-5. File the report and return. Verify Inventory, Archive and Personnel, then restart and replay.
-
-See [Testing Guide](docs/TESTING_GUIDE.md) and [Integration Report](docs/INTEGRATION_REPORT.md).
-
-The visuals are intentionally primitive. We are validating architecture before art production.
+All currency, companies, addresses and lore are fictional and provisional. No real internet navigation or payments. The visuals are intentionally primitive. See the [Testing Guide](docs/TESTING_GUIDE.md) and [Wave 02 final report](docs/WAVE_02_FINAL_REPORT.md). Headless acceptance is not physical-input, graphical, device or export certification.
 
 ## Engine
 
