@@ -5,11 +5,13 @@ on:
     branches:
       - integration/wave-01
       - integration/wave-02
+      - integration/wave-03
       - feat/state-transactions
   pull_request:
     branches:
       - feat/core-foundation
       - integration/wave-02
+      - integration/wave-03
       - main
   workflow_dispatch:
 

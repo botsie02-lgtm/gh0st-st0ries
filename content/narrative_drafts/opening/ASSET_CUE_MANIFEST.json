@@ -1,103 +1,172 @@
 {
-  "status": "production requests only; not asset paths",
+  "status": "Stage A mapped production requests; approved runtime resource IDs are asset_ids in assets/pixel/manifest.json; scene equivalents remain required",
   "art": [
     {
       "id": "player_presets",
       "owner": "W12",
       "requirement": "PLAYER-01/02/03; 16x24, 4 directions, 3-frame walk where practical",
       "nodes": "identity, street, office",
-      "equivalent": "neutral clothing; no fixed demographic"
+      "equivalent": "neutral clothing; no fixed demographic",
+      "asset_ids": [
+        "PLAYER-01",
+        "PLAYER-02",
+        "PLAYER-03"
+      ]
     },
     {
       "id": "street_tiles",
       "owner": "W12",
       "requirement": "16px tile atlas; wet road, pavement, curb, takeaway front, shelter, bench, lamp",
       "nodes": "rz.street",
-      "equivalent": "separate navigable pavement, ordinary exit"
+      "equivalent": "separate navigable pavement, ordinary exit",
+      "asset_ids": [
+        "STREET-TILES",
+        "BUS-SHELTER"
+      ],
+      "fallback": "Takeaway facade, street furniture and pavement composition use atlas/scene geometry and text; no separate shop texture."
     },
     {
       "id": "bus_ordinary",
       "owner": "W12",
       "requirement": "pixel sprite side view, door open/closed; separate normal reflection",
       "nodes": "rz.ordinary",
-      "equivalent": "normal number, wheel/reflection aligned"
+      "equivalent": "normal number, wheel/reflection aligned",
+      "asset_ids": [
+        "BUS-ORDINARY",
+        "BUS-REFLECTION"
+      ],
+      "fallback": "Closed bus sprite; use scene staging for arrival/departure and aligned reflection."
     },
     {
       "id": "bus_anomaly",
       "owner": "W12",
       "requirement": "reuse bus body, alternate display HOME VIA REQUEST / OUT OF SERVICE; independent reflection layer",
       "nodes": "rz.threshold",
-      "equivalent": "position discrepancy; static split view substitute"
+      "equivalent": "position discrepancy; static split view substitute",
+      "asset_ids": [
+        "BUS-ANOMALOUS",
+        "BUS-REFLECTION"
+      ]
     },
     {
       "id": "timetable",
       "owner": "W12",
       "requirement": "shelter prop and readable text panel",
       "nodes": "rz.timetable",
-      "equivalent": "extra line behind printed list; not colour only"
+      "equivalent": "extra line behind printed list; not colour only",
+      "asset_ids": [
+        "BUS-TIMETABLE",
+        "BUS-TIMETABLE-ANOMALY"
+      ]
     },
     {
       "id": "bag_seat",
       "owner": "W12",
       "requirement": "ordinary shopping bag prop and empty seat close-up with matching folded bag",
       "nodes": "rz.seat",
-      "equivalent": "describe similarity, dry folded bag, player's bag remains"
+      "equivalent": "describe similarity, dry folded bag, player's bag remains",
+      "asset_ids": [
+        "SEAT-BAG"
+      ],
+      "fallback": "Separate player shopping-bag prop not delivered; use text and existing seat bag close-up, not inventory."
     },
     {
       "id": "ticket_machine",
       "owner": "W12",
       "requirement": "machine close-up, blank wet-edge paper in tray",
       "nodes": "rz.ticket",
-      "equivalent": "readable blank slip description"
+      "equivalent": "readable blank slip description",
+      "asset_ids": [
+        "TICKET-TRAY"
+      ]
     },
     {
       "id": "door_driver",
       "owner": "W12",
       "requirement": "optional framed entrance, driver obscured by glare, handrail, visible pavement",
       "nodes": "rz.approach",
-      "equivalent": "no face reveal; text alternative"
+      "equivalent": "no face reveal; text alternative",
+      "asset_ids": [
+        "BUS-ANOMALOUS"
+      ],
+      "fallback": "No separate driver/entrance close-up; use bus sprite and authored dialogue/text."
     },
     {
       "id": "passenger",
       "owner": "W12",
       "requirement": "optional generic 16x24 sprite",
       "nodes": "rz.passenger",
-      "equivalent": "no named identity"
+      "equivalent": "no named identity",
+      "asset_ids": [],
+      "fallback": "Optional generic passenger texture not delivered; use unlabelled scene placeholder or text, never a coworker identity."
     },
     {
       "id": "office_tiles",
       "owner": "W12",
       "requirement": "16px tile floor, wall, reception desk, exit, table, chairs, shelves",
       "nodes": "of.reception",
-      "equivalent": "warm desk light, clear navigation"
+      "equivalent": "warm desk light, clear navigation",
+      "asset_ids": [
+        "OFFICE-TILES",
+        "OFFICE-DOOR",
+        "OFFICE-DESK",
+        "OFFICE-CHAIR",
+        "OFFICE-CABINET"
+      ]
     },
     {
       "id": "office_props",
       "owner": "W12",
       "requirement": "printer, clip, herb tins, equipment, dispatch board, kettle, mugs, notice",
       "nodes": "of.menu",
-      "equivalent": "each inspectable labelled; text in script"
+      "equivalent": "each inspectable labelled; text in script",
+      "asset_ids": [
+        "OFFICE-PRINTER",
+        "OFFICE-HERBS",
+        "OFFICE-MUG",
+        "OFFICE-FORM",
+        "OFFICE-CABINET"
+      ],
+      "fallback": "No dedicated dispatch board, kettle, shelf equipment or binder clip texture; use office props and readable labelled inspectables."
     },
     {
       "id": "coworkers",
       "owner": "W12",
       "requirement": "5 distinct 16x24 sprites, 4 facing directions; 96x96 portraits",
       "nodes": "of.menu, or.welcome",
-      "equivalent": "Nessa short raincoat, Ivo glasses, Tamsin shoulder bag, Anik cardigan, Leda key ring; names in text"
+      "equivalent": "Nessa short raincoat, Ivo glasses, Tamsin shoulder bag, Anik cardigan, Leda key ring; names in text",
+      "asset_ids": [
+        "NESSA",
+        "IVO",
+        "TAMSIN",
+        "ANIK",
+        "LEDA",
+        "PORTRAIT-NESSA",
+        "PORTRAIT-IVO",
+        "PORTRAIT-TAMSIN",
+        "PORTRAIT-ANIK",
+        "PORTRAIT-LEDA"
+      ]
     },
     {
       "id": "training_cards",
       "owner": "W12",
       "requirement": "optional 2 clocks (2 vs 3 hands), cardboard box with label, hallway log",
       "nodes": "as.observation, as.procedure, as.withdrawal",
-      "equivalent": "text always sufficient"
+      "equivalent": "text always sufficient",
+      "asset_ids": [],
+      "fallback": "Optional drawings, training box and log not delivered; use authored readable text."
     },
     {
       "id": "contact_offer",
       "owner": "W12",
       "requirement": "optional unbranded paper/terminal panel; no card item",
       "nodes": "rz.contact, or.offer.details",
-      "equivalent": "Local Contractor neutral, no final logo"
+      "equivalent": "Local Contractor neutral, no final logo",
+      "asset_ids": [
+        "OFFICE-FORM"
+      ],
+      "fallback": "Use ordinary form or UI text panel, no contact item."
     }
   ],
   "cues": [
@@ -107,7 +176,9 @@
       "trigger": "rz.street",
       "sound": "wet road wash, distant mop/shop sounds",
       "caption": "[Rainwater hisses under distant tyres.]",
-      "lifecycle": "loop, fade on street exit"
+      "lifecycle": "loop; stop on scene exit (hard cut)",
+      "audio_caption": "[Rain patters against the shelter. Tires wash across the wet road.]",
+      "caption_role": "caption field describes authored scene staging; audio_caption describes actual generated sound"
     },
     {
       "id": "bus_arrival",
@@ -115,7 +186,9 @@
       "trigger": "rz.ordinary",
       "sound": "ordinary engine and indicator",
       "caption": "[A bus arrives, then pulls away.]",
-      "lifecycle": "one shot"
+      "lifecycle": "one shot",
+      "audio_caption": "[A bus approaches. Its indicator ticks as it slows.]",
+      "caption_role": "caption field describes authored scene staging; audio_caption describes actual generated sound"
     },
     {
       "id": "bus_anomaly",
@@ -123,7 +196,9 @@
       "trigger": "rz.threshold",
       "sound": "restrained engine silence and door click; no loud sting",
       "caption": "[The engine falls quiet. The doors open.]",
-      "lifecycle": "one shot; no observation awarded"
+      "lifecycle": "one shot; no observation awarded",
+      "audio_caption": "[The road sound drops away. The bus indicator repeats unevenly.]",
+      "caption_role": "caption field describes authored scene staging; audio_caption describes actual generated sound"
     },
     {
       "id": "office_ambience",
@@ -131,7 +206,9 @@
       "trigger": "of.reception",
       "sound": "quiet fan and printer",
       "caption": "[A fan hums; a printer clicks.]",
-      "lifecycle": "loop, fade on office exit"
+      "lifecycle": "loop; stop on scene exit (hard cut)",
+      "audio_caption": "[A low ventilation hum in the quiet office.]",
+      "caption_role": "caption field describes authored scene staging; audio_caption describes actual generated sound"
     },
     {
       "id": "ui_confirm",
@@ -139,7 +216,9 @@
       "trigger": "checkpoint success",
       "sound": "soft neutral confirm",
       "caption": "Visible saved/status confirmation; no audio dependence",
-      "lifecycle": "one shot only on confirmed success; optional"
+      "lifecycle": "one shot only on confirmed success; optional",
+      "audio_caption": "",
+      "caption_role": "caption field describes authored scene staging; audio_caption describes actual generated sound"
     },
     {
       "id": "opening_theme",
@@ -147,8 +226,10 @@
       "trigger": "rz.street",
       "sound": "optional original restrained music motif",
       "caption": "No information conveyed; optional music indicator",
-      "lifecycle": "low volume, fade before threshold or scene exit"
+      "lifecycle": "optional one shot; stop before threshold or scene exit (hard cut)",
+      "audio_caption": "",
+      "caption_role": "caption field describes authored scene staging; audio_caption describes actual generated sound"
     }
   ],
-  "global": "Nearest-neighbor 16px grid; no licensed assets or brand lock. Use text equivalent when art missing or motion reduced; cues may be silent. All dialogue captioned. No evidence granted from cues."
+  "global": "Nearest-neighbor 16px grid; no licensed assets or brand lock. Use text equivalent when art missing or motion reduced; cues may be silent. All dialogue captioned. No evidence granted from cues. Audio component uses explicit cuts, not crossfades; do not claim absent sound effects. Visual staging captions remain distinct from bank audio captions."
 }

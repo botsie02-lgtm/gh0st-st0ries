@@ -86,6 +86,18 @@ run integrated-check-and-replay res://ui/employee_terminal/tests/terminal_smoke.
 fresh wave02-final
 run wave02-final-seed res://ui/employee_terminal/tests/terminal_smoke.tscn -- --integration-test seed --wave02-final
 run wave02-final-check res://ui/employee_terminal/tests/terminal_smoke.tscn -- --integration-test check --wave02-final
+fresh onboarding-memory
+run onboarding-memory --script res://tests/onboarding/onboarding_test.gd -- --test-memory
+fresh onboarding-disk
+run onboarding-seed --script res://tests/onboarding/onboarding_test.gd -- --test-memory seed
+run onboarding-check --script res://tests/onboarding/onboarding_test.gd -- --test-memory check
+fresh pixel-assets
+run pixel-assets --script res://tests/assets/test_pixel_assets.gd -- --test-memory
+fresh audio
+run audio --script res://tests/audio/audio_test.gd -- --test-memory
+fresh opening-contract
+run opening-contract --script res://tests/integration/opening_contract_test.gd -- --test-memory
+python3 tests/narrative/validate_opening.py
 # No test should ever create the production filename even in disposable directories.
 if find "$scratch" -name 'employee_profile.json*' -print | grep -q .; then
   echo "Production profile was touched by tests."
