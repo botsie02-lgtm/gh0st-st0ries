@@ -512,7 +512,7 @@ func _verify_life(expected_runs: int) -> void:
 			var price: int = 25 if item.id == FLASH else (45 if item.id == RADIO else 20)
 			_check(provenance.get("kind") == "purchase" and provenance.get("price") == price and receipt.get("instance_id") == item.instance_id and receipt.get("item_id") == item.id and receipt.get("price") == price, "Purchase provenance and receipt: " + item.id)
 		else:
-			_check(ownership.get("provenance", {}).get("kind") == "legacy_or_story" and item.metadata.get("story_id") == ("GS-TEST-001" if item.id == "ITEM-TEST-KEY" else "GS-TEST-002"), "Actual Story provenance: " + item.id)
+			_check(ownership.get("provenance", {}).get("kind") == "legacy_or_story" and item.metadata.get("source_story") == ("GS-TEST-001" if item.id == "ITEM-TEST-KEY" else "GS-TEST-002"), "Actual Story provenance: " + item.id)
 	_check(ids.size() == 5, "No duplicate instance IDs")
 	var placed := housing.list_placements()
 	_check(placed.size() == 1 and placed[0].instance_id == _identity().get(RADIO) and placed[0].cell == Vector2i(4, 3), "Radio placement is same purchased owned instance")
@@ -546,8 +546,9 @@ func _final_seed(tree: SceneTree, mode: int, aspect: int, size: Vector2i, factor
 	var stage := ProjectSettings.globalize_path(PROFILE + ".tmp")
 	_check(DirAccess.make_dir_absolute(stage) == OK, "Block employment staging")
 	var history := state.history.duplicate(true)
+	var original_bytes := FileAccess.get_file_as_string(PROFILE)
 	_named_press(terminal, "AcceptEmployment")
-	_check(_contains(terminal, "Employment not saved") and state.get_transaction_snapshot() == before and state.history == history and not FileAccess.file_exists(PROFILE), "Failed UI employment transaction leaves state and disk unchanged")
+	_check(_contains(terminal, "Employment not saved") and state.get_transaction_snapshot() == before and state.history == history and FileAccess.get_file_as_string(PROFILE) == original_bytes, "Failed UI employment transaction leaves state and disk unchanged")
 	_check(DirAccess.remove_absolute(stage) == OK, "Unblock employment staging")
 	if not _named_press(terminal, "AcceptEmployment"):
 		return
