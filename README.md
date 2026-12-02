@@ -2,11 +2,11 @@
 
 A persistent pixel-art supernatural career game where ordinary people who can perceive hidden Ghost Stories are recruited into a worldwide industry built around researching, surviving, containing, exploiting, destroying, and sometimes living alongside them.
 
-> **Project status:** pre-production / Wave 03 Stage C implementation integrated. Worker 04 baseline headless CI passed; the continuous Wave 03 acceptance gate is NOT qualified. Manual/device/export QA and release approval remain outstanding.
+> **Project status:** pre-production / Wave 03 Stage C implementation integrated. The continuous Wave 03 automated acceptance gate passed (CI run 46797132272). Manual/device/export QA and release approval remain outstanding.
 
 ## Wave 03 opening (engineering playtest only)
 
-On `integration/wave-03`, the configured main scene routes fresh profiles to character creation, Route Zero, office, intake and voluntary employment/orientation, then the existing terminal. Deferred and progressed profiles route according to saved checkpoint. Use a disposable profile; see [Wave 03 final report](docs/WAVE_03_FINAL_REPORT.md) and [manual qualification](docs/WAVE_03_MANUAL_QUALIFICATION.md). The continuous acceptance candidate is under PR #23; this is not a release or exported build claim.
+On `integration/wave-03`, the configured main scene routes fresh profiles to character creation, Route Zero, office, intake and voluntary employment/orientation, then the existing terminal. Deferred and progressed profiles route according to saved checkpoint. Use a disposable profile; see [Wave 03 final report](docs/WAVE_03_FINAL_REPORT.md) and [manual qualification](docs/WAVE_03_MANUAL_QUALIFICATION.md). The continuous acceptance suite is integrated via PR #23; this is not a release or exported build claim.
 
 ## Existing playable prototype (Wave 02)
 
