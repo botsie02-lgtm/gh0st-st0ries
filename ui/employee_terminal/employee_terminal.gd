@@ -7,6 +7,7 @@ const Services = preload("res://systems/services/employee_services.gd")
 const Company = preload("res://systems/companies/company_service.gd")
 const Housing = preload("res://systems/housing/housing_service.gd")
 const Inventory = preload("res://systems/items/inventory_queries.gd")
+const Onboarding = preload("res://systems/onboarding/onboarding_service.gd")
 const TABS := ["Dashboard", "Assignments", "Employment", "Inventory", "Archive", "Messages", "Personnel"]
 const DORM := "res://scenes/dorm/starter_dorm.tscn"
 const INTERNET := "res://ui/browser/browser.tscn"
@@ -23,6 +24,8 @@ const NOTICES := [
 var _state: State
 var _company: Company
 var _housing: Housing
+var _onboarding: Onboarding
+var _opening_busy := false
 var _joining := false
 var _nav_scroll: ScrollContainer
 var _active_tab := "Dashboard"
@@ -44,6 +47,7 @@ func _ready() -> void:
 	var services := Services.create(_state)
 	_company = services.company
 	_housing = Housing.new(_state)
+	_onboarding = Onboarding.new(_state)
 	theme = Style.make_theme()
 	_build_shell()
 	resized.connect(_reflow)
@@ -225,6 +229,11 @@ func _employee_fields(parent: Container) -> void:
 	var employee: Dictionary = _state.get_transaction_snapshot().employee
 	var employment := _company.get_employment()
 	_field(parent, "Employee name", employee.get("name", "Unknown"))
+	var opening := _onboarding.get_status()
+	if opening.ok and not opening.identity.is_empty():
+		_field(parent, "Pronouns", str(opening.identity.get("pronoun_id", "unspecified")))
+		_field(parent, "Appearance", opening.identity.get("appearance_id", "Not recorded"))
+	_field(parent, "Opening status", _opening_status_text(opening))
 	_field(parent, "Employee ID", employee.get("id", "Unknown"))
 	_field(parent, "Employer", employee.get("employer", "Unassigned"))
 	_field(parent, "Employee status", employee.get("status", "Unknown"))
@@ -269,6 +278,7 @@ func _dashboard() -> void:
 	_field(profile, "Current balance", _balance_text())
 	_named_action(profile, "ReviewEmployment", "Review employment", _show_tab.bind("Employment"))
 	var overview := _card(_dashboard_grid, "OPERATIONS / ACCESS", "Employee services")
+	_opening_actions(overview)
 	_named_action(overview, "OpenAssignments", "Open assignments", _show_tab.bind("Assignments"))
 	var accommodation := _accommodation_status()
 	overview.add_child(Style.label(accommodation.text, 14, Style.ACCENT if accommodation.ok else Style.WARNING))
@@ -292,6 +302,102 @@ func _dashboard() -> void:
 	_named_action(activity, "OpenPersonnel", "Full career record", _show_tab.bind("Personnel"))
 	var bulletin := _card(_page, "NOTICE / OPS 001", "Operational bulletin", NOTICES[0][3])
 	bulletin.add_child(Style.action("Read messages", _show_tab.bind("Messages")))
+
+
+func _opening_status_text(status: Dictionary) -> String:
+	if not status.ok:
+		return "Unavailable / saved opening record could not be verified"
+	if status.legacy:
+		return "Existing career / opening optional"
+	if status.phase == "complete":
+		return "Onboarding complete"
+	var phase := str(status.phase).capitalize()
+	return "Deferred / " + phase if status.deferred else "In progress / " + phase
+
+
+func _opening_actions(parent: Container) -> void:
+	var status := _onboarding.get_status()
+	parent.add_child(Style.label(_opening_status_text(status), 14, Style.MUTED if status.ok else Style.WARNING))
+	if not status.ok:
+		_named_action(parent, "ResumeOnboarding", "Opening unavailable", _resume_opening, false)
+	elif status.legacy:
+		var installed := ResourceLoader.exists(Onboarding.IDENTITY_PATH, "PackedScene")
+		parent.add_child(Style.label("Optional: experience the opening without resetting your existing career. You may choose a new fictional alias.", 14, Style.MUTED))
+		_named_action(parent, "OptInOnboarding", "Begin optional opening" if installed else "Opening not installed", _opt_in_opening, installed)
+	elif status.phase != "complete":
+		var destination := _checkpoint_path(status)
+		var installed := ResourceLoader.exists(destination, "PackedScene")
+		_named_action(parent, "ResumeOnboarding", "Resume onboarding" if installed else "Checkpoint unavailable", _resume_opening, installed)
+	var office_allowed := _can_visit_office(status)
+	var office_installed := ResourceLoader.exists(Onboarding.OFFICE_PATH, "PackedScene")
+	if not office_allowed:
+		parent.add_child(Style.label("Office visit available after onboarding or through the saved intake checkpoint.", 14, Style.MUTED))
+	elif not office_installed:
+		parent.add_child(Style.label("Office scene not installed.", 14, Style.WARNING))
+	_named_action(parent, "OpenOffice", "Visit company office" if office_allowed and office_installed else "Office unavailable", _visit_office, office_allowed and office_installed)
+
+
+func _checkpoint_path(status: Dictionary) -> String:
+	# Pure service routing is authoritative after resume; use phase only to
+	# preview whether the deferred destination is installed.
+	if not status.deferred:
+		return _onboarding.next_scene_path()
+	match status.phase:
+		"identity": return Onboarding.IDENTITY_PATH
+		"route_zero": return Onboarding.ROUTE_ZERO_PATH
+		"intake", "orientation": return Onboarding.OFFICE_PATH
+		_: return Onboarding.TERMINAL_PATH
+
+
+func _can_visit_office(status: Dictionary) -> bool:
+	return status.ok and status.phase == "complete" and (not status.legacy or _company.is_employed_by())
+
+
+func _resume_opening() -> void:
+	if _opening_busy or _deploying or _joining:
+		return
+	var status := _onboarding.get_status()
+	if not status.ok or status.legacy or status.phase == "complete":
+		_show_error("No resumable opening checkpoint.")
+		return
+	if not ResourceLoader.exists(_checkpoint_path(status), "PackedScene"):
+		_show_error("Saved checkpoint scene unavailable. Progress retained.")
+		return
+	_opening_busy = true
+	var result := _onboarding.resume()
+	_opening_busy = false
+	if not result.ok:
+		_show_error("Could not resume (%s). Your saved progress is unchanged." % result.error)
+		return
+	if not _open_scene(_onboarding.next_scene_path()):
+		_refresh()
+
+
+func _opt_in_opening() -> void:
+	if _opening_busy or _deploying or _joining:
+		return
+	var status := _onboarding.get_status()
+	if not status.ok or not status.legacy:
+		_show_error("Optional opening is no longer available.")
+		return
+	if not ResourceLoader.exists(Onboarding.IDENTITY_PATH, "PackedScene"):
+		_show_error("Character creation scene unavailable.")
+		return
+	_opening_busy = true
+	var result := _onboarding.opt_in()
+	_opening_busy = false
+	if not result.ok:
+		_show_error("Could not start optional opening (%s). Existing career unchanged." % result.error)
+		return
+	if not _open_scene(_onboarding.next_scene_path()):
+		_refresh()
+
+
+func _visit_office() -> void:
+	if not _can_visit_office(_onboarding.get_status()):
+		_show_error("Office visit unavailable. Resume your saved opening instead.")
+		return
+	_open_scene(Onboarding.OFFICE_PATH)
 
 
 func _employment() -> void:
@@ -390,7 +496,7 @@ func _deploy(path: String, story_id: String) -> void:
 
 
 func _open_scene(path: String, story_id: String = "") -> bool:
-	if _deploying or _joining or not is_inside_tree():
+	if _deploying or _joining or _opening_busy or not is_inside_tree():
 		return false
 	# All dorm entry paths must recheck the authoritative service, even if
 	# a previously enabled button was clicked after entitlement changed.

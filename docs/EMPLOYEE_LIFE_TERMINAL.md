@@ -27,3 +27,7 @@ Check both exit status and engine output (shared harness detects errors). Stage 
 
 ## Remaining QA
 No local Godot executable or screenshots available during authoring. CI is authoritative for headless execution; inspect PR checks at the final head. Manual keyboard/touch, viewport wrapping (320x568, 360x640, 390x844, 640x360, desktop), rotation, safe areas and export resource inclusion remain separate gates. Worker 06 owns final integration and full acceptance. No main merge.
+
+## Wave 03 Stage C
+
+Boot remains the direct terminal scene. Dashboard and Personnel project the saved identity, optional pronouns and appearance ID, plus onboarding status separately from employment. Dashboard resumes incomplete checkpoints using Onboarding.resume() and next_scene_path(), offers voluntary opt_in() for progressed legacy employees, and allows completed profiles (including employed legacy profiles) to visit the office. A deferred intake or orientation is resumed through the checkpoint, not the office visit shortcut. Invalid state is read-only for opening actions; all Wave 02 features remain available. No additional grants or authorization predicates replace the domain services. See CHARACTER_CREATION.md for startup and opening UI tests.
